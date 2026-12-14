@@ -1,3 +1,4 @@
+import {ShotClockGoalsReportSection} from '../components/ShotClockGoalsPanel';
 import {useEffect, useState} from 'react';
 import {useParams} from 'react-router-dom';
 import {
@@ -312,6 +313,8 @@ export default function ProductionReportPage() {
             </ol>
           </div>
         )}
+
+        <ShotClockGoalsReportSection productionId={productionId} homeName={data.production.homeTeam} awayName={data.production.awayTeam}/>
 
         <div className="border rounded p-4 dark:border-gray-700 bg-gray-50 dark:bg-gray-900">
           <h2 className="text-lg font-semibold mb-2">Spelers voor interviews</h2>

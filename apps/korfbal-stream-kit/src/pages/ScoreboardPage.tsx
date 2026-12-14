@@ -6,6 +6,7 @@ import {Club, useClubs} from '../hooks/useClubs';
 import ClubLogo from '../components/ClubLogo';
 import DeviceStatusBar from '../components/DeviceStatusBar';
 import type {DeviceStatus} from '../hooks/usePolledDevice';
+import ShotClockGoalsPanel from '../components/ShotClockGoalsPanel';
 
 /** Shown instead of a value when its device is disconnected. */
 const OFFLINE = {shotclock: 'UIT', clock: '-:-', score: '-'} as const;
@@ -195,6 +196,13 @@ export default function ScoreboardPage() {
             {scoreOffline ? OFFLINE.score : fmt(guest)}
           </div>
         </div>
+
+        {/* Goals with the shot clock seconds, for the active production */}
+        {active?.id ? (
+          <div className="col-span-3 mt-4">
+            <ShotClockGoalsPanel productionId={active.id} homeName={homeTeamName} awayName={awayTeamName}/>
+          </div>
+        ) : null}
 
         {/* Status */}
         <div className="col-span-3 text-center text-sm text-gray-400 mt-4">
