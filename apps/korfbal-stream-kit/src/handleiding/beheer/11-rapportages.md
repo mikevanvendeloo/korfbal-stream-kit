@@ -6,6 +6,8 @@ Er zijn rapporten per productie (tabblad **Rapport**) en overzichten over alle p
 
 Het productierapport is het verslag van één uitzending: wie er was, het tijdschema, de bezetting, de interviews en de sponsors. Bij de interviews staat eerst de **volgorde van de interviews** (in de volgorde van het draaiboek, met het hoofdstuk), ook in de PDF, de Markdown en de WhatsApp-tekst.
 
+Onder de interviews staat **Schotklok bij doelpunt**: per ploeg het aantal doelpunten en de gemiddelde schotklok-seconden, met een tabel van alle doelpunten (stand, ploeg, wedstrijdtijd en schotklok). Dit deel is alleen om te lezen; het komt uit de actieve productie tijdens de wedstrijd. Een ten onrechte herkend doelpunt haal je weg op het LIVE-scherm [Scoreboard](/handleiding/scorebord). Zonder doelpunten staat er *Geen doelpunten vastgelegd*.
+
 Vul in:
 
 - **Wedstrijdsponsor** en **Balsponsor**: kies een sponsor uit de lijst of typ een naam. Hoort de naam bij een sponsor, dan zie je het logo, en komt dat ook in de PDF.

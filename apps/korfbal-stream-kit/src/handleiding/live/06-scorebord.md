@@ -12,6 +12,16 @@ De app leest het scorebord en de schotklok in de zaal uit via het netwerk. De ad
 - **Oranje**: 11 tot en met 15 seconden.
 - **Rood**: 10 seconden of minder.
 
+## Doelpunten met de schotklok
+
+Is er een actieve productie, dan staat onder de klokken het blok **Doelpunten**. Tijdens de wedstrijd onthoudt de app bij elk doelpunt hoeveel seconden de schotklok nog aangaf.
+
+- Per ploeg zie je het aantal doelpunten en het gemiddelde, bijvoorbeeld *gem. 12,5 s*.
+- Daaronder staan de doelpunten, het nieuwste bovenaan: de stand (bijvoorbeeld *5–4*), de ploeg, de wedstrijdtijd met de helft en de schotklok bij het doelpunt. De schotklok heeft dezelfde kleuren als hierboven; *–* betekent dat de schotklok op dat moment niet te lezen was. Zonder doelpunten staat er *Nog geen doelpunten*.
+- Is een doelpunt ten onrechte herkend, bijvoorbeeld door een foute stand op het scorebord? Druk op **✕** achter het doelpunt en bevestig met **Verwijderen** (**Annuleren** laat het staan). De lijst en het gemiddelde worden meteen bijgewerkt, ook op andere schermen.
+
+Het blok wordt live bijgewerkt en is ook in vMix te gebruiken (zie [vMix koppelen](/admin/handleiding/vmix)). Na afloop staat de lijst in het productierapport.
+
 ## Verbinding met scorebord en schotklok
 
 Onderaan het scherm staat een balk met **● Scorebord** en **● Schotklok**. De wedstrijdklok komt van het scorebord, dus valt onder **Scorebord**.
