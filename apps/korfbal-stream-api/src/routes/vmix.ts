@@ -28,6 +28,8 @@ import {loadCallsheetTiming, parsePositions} from '../services/callsheetTiming';
 import {checkCallsheetTarget, getCallsheetPushConfig, pushCallsheetToVmix, withStateColors} from '../services/vmixCallsheetPush';
 import {buildVmixMatchInfo, loadActiveMatchInput} from '../services/vmixMatchInfo';
 import {NotFoundError} from '../middleware/error';
+import {shotClockGoalsPayload} from '../services/shotClockGoals';
+import {shotClockGoalsVmixRow, summarizeGoals} from '../services/shotClockGoalLogic';
 
 export const vmixRouter: Router = Router();
 export const adminVmixRouter: Router = Router();
@@ -621,6 +623,20 @@ vmixRouter.get('/active-production/match', async (req, res, next) => {
   }
 });
 
+// GET /api/vmix/active-production/shotclock-goals
+// One row: the latest goal (team, score, shot clock seconds) and per-team counts and averages of the shot clock
+// seconds at the goals of the active production. Without a production or goals: zero counts, empty values.
+vmixRouter.get('/active-production/shotclock-goals', async (_req, res, next) => {
+  try {
+    const production = await prisma.production.findFirst({where: {isActive: true}, orderBy: {createdAt: 'desc'}, select: {id: true}});
+    const summary = production ? (await shotClockGoalsPayload(production.id)).summary : summarizeGoals([]);
+    return res.json([shotClockGoalsVmixRow(summary)]);
+  } catch (err) {
+    logger.error('GET /vmix/active-production/shotclock-goals failed', err as any);
+    return next(err);
+  }
+});
+
 vmixRouter.get('/active-production/staff', async (req, res, next) => {
   try {
     // === Stap 1: Vind de "actieve" productie ===
@@ -798,6 +814,11 @@ vmixRouter.get('/endpoints', async (req, res, next) => {
         name: 'Wedstrijdinformatie (actieve productie)',
         url: `${baseUrl}/active-production/match`,
         description: 'Teams, korte namen en afkortingen (homeAbbreviation/awayAbbreviation), clublogo\'s, clubkleuren (homePrimaryColor, homeSecondaryColor, awayPrimaryColor, awaySecondaryColor als #rrggbb), datum, aanvangs-, verzamel- en livetijd, zaal, veld, scheidsrechters, score, wedstrijd- en balsponsor (met logo), en het wedstrijddeel: matchPart (1 voor en tijdens de eerste helft, 2 in de tweede helft) en matchPartRunning.'
+      },
+      {
+        name: 'Schotklok bij doelpunt (actieve productie)',
+        url: `${baseUrl}/active-production/shotclock-goals`,
+        description: 'Eén rij: het laatste doelpunt (latestTeam home/away, latestScore, latestHomeScore, latestAwayScore, latestShotClockSeconds, latestMatchPart) en per team het aantal doelpunten (homeCount, awayCount) en de gemiddelde schotklok-seconden (homeAverageShotClockSeconds, awayAverageShotClockSeconds). Zonder doelpunten: aantallen 0 en lege waarden.'
       },
       {
         name: 'Active Production Staff',

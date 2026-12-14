@@ -56,6 +56,7 @@ const ROUTES: Record<string, Probe> = {
   'DELETE /api/production/:id/events/:eventId': {write: (a) => `/api/production/${a.productionId}/events/${a.eventId}`},
   'DELETE /api/production/:id/person-positions/:personPositionId': {write: (a) => `/api/production/${a.productionId}/person-positions/${a.personPositionId}`},
   'DELETE /api/production/:id/persons/:productionPersonId': {write: (a) => `/api/production/${a.productionId}/persons/${a.productionPersonId}`},
+  'DELETE /api/production/:id/shotclock-goals/:goalId': {write: (a) => `/api/production/${a.productionId}/shotclock-goals/${a.shotClockGoalId}`},
   'DELETE /api/production/:id/report': {write: (a) => `/api/production/${a.productionId}/report`},
   'DELETE /api/production/:id/titles/:titleId': {write: (a) => `/api/production/${a.productionId}/titles/${a.titleId}`},
   'DELETE /api/production/callsheet-items/:itemId': {write: (a) => `/api/production/callsheet-items/${a.callSheetItemId}`},
@@ -118,6 +119,7 @@ const ROUTES: Record<string, Probe> = {
   'GET /api/production/:id/person-positions': {read: (a) => `/api/production/${a.productionId}/person-positions`},
   'GET /api/production/:id/persons': {read: (a) => `/api/production/${a.productionId}/persons`},
   'GET /api/production/:id/report': {read: (a) => `/api/production/${a.productionId}/report`},
+  'GET /api/production/:id/shotclock-goals': {read: (a) => `/api/production/${a.productionId}/shotclock-goals`, control: false},
   'GET /api/production/:id/report/markdown': {read: (a) => `/api/production/${a.productionId}/report/markdown`},
   'GET /api/production/:id/report/pdf': {read: (a) => `/api/production/${a.productionId}/report/pdf`, binary: true},
   'GET /api/production/:id/report/whatsapp': {read: (a) => `/api/production/${a.productionId}/report/whatsapp`},
@@ -181,6 +183,7 @@ const ROUTES: Record<string, Probe> = {
   'GET /api/sponsors/:id': {read: (a) => `/api/sponsors/${a.sponsorId}`},
   'GET /api/sponsors/export-excel': {own: 'xlsx of the own sponsors: same query as GET /api/sponsors'},
   'GET /api/vmix/active-production/match': {read: () => '/api/vmix/active-production/match', control: false},
+  'GET /api/vmix/active-production/shotclock-goals': {read: () => '/api/vmix/active-production/shotclock-goals', control: false},
   'GET /api/vmix/active-production/staff': {read: () => '/api/vmix/active-production/staff', control: false},
   'GET /api/vmix/callsheet/timing': {read: () => '/api/vmix/callsheet/timing', control: false},
   'GET /api/vmix/endpoints': GLOBAL,
@@ -418,6 +421,7 @@ describe.runIf(runDb)('leak test suite: organization B never sees or changes org
       expect((await prisma.matchSchedule.findUnique({where: {id: a.manualMatchId}}))?.homeTeamName).toBe(`${MARKER} Handmatig`);
       expect(await prisma.matchRoleAssignment.count({where: {id: a.matchAssignmentId}})).toBe(1);
       expect(await prisma.productionPerson.count({where: {id: a.productionPersonId}})).toBe(1);
+      expect(await prisma.shotClockGoal.count({where: {id: a.shotClockGoalId}})).toBe(1);
       expect(await prisma.productionPersonPosition.count({where: {id: a.personPositionId}})).toBe(1);
       expect(await prisma.chapterRoleAssignment.count({where: {id: a.chapterAssignmentId}})).toBe(1);
       expect(await prisma.personSkill.count({where: {personId: a.personId}})).toBe(1);

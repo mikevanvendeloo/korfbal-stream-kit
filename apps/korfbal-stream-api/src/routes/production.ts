@@ -29,6 +29,7 @@ import {productionCrewRouter} from './production/production-crew';
 import {productionExportImportRouter} from './production/production-export-import';
 import {productionEventsRouter} from './production/production-events';
 import {callsheetControlsRouter} from './production/callsheet-controls';
+import {productionShotClockGoalsRouter} from './production/production-shotclock-goals';
 import {clearStatsTeamCache, resolveStatsTeam} from '../services/stats/statsTeam';
 import {syncFinalForTeam} from '../services/stats/statsSync';
 
@@ -54,6 +55,7 @@ productionRouter.use(productionCrewRouter);
 productionRouter.use(productionExportImportRouter);
 productionRouter.use(productionEventsRouter);
 productionRouter.use(callsheetControlsRouter);
+productionRouter.use(productionShotClockGoalsRouter);
 
 // Nest skills router under production namespace for backward compatibility
 // Note: /persons router is NOT nested here - persons are available at /api/persons

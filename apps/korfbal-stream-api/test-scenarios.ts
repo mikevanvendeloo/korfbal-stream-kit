@@ -330,6 +330,8 @@ export type TenantScenario = {
   callSheetTemplateChapterId: string;
   titleId: number;
   titleTemplateId: number;
+  /** A goal with the shot clock seconds in the production */
+  shotClockGoalId: number;
   clubId: number;
   playerId: number;
   cleanup: () => Promise<void>;
@@ -389,6 +391,7 @@ export async function createTenantScenario(db: PrismaClient, organizationId: num
     const club = await db.club.create({data: {name: `${marker} Club`, shortName: marker, slug: `${marker.toLowerCase()}-club-${Date.now()}`}});
     const player = await db.player.create({data: {clubId: club.id, seasonId: manual.seasonId, name: `${marker} Speler`}});
     await db.interviewSubject.create({data: {...o, productionId: show.productionId, side: 'HOME', role: 'PLAYER', playerId: player.id, titleDefinitionId: title.id}});
+    const shotClockGoal = await db.shotClockGoal.create({data: {...o, productionId: show.productionId, team: 'home', homeScore: 1, awayScore: 0, shotClockSeconds: 12, scoredAt: new Date()}});
 
     return {
       organizationId, marker,
@@ -398,6 +401,7 @@ export async function createTenantScenario(db: PrismaClient, organizationId: num
       chapterAssignmentId: chapterAssignment.id, callSheetId: callSheet.id, callSheetItemId: callSheetItem.id,
       callSheetTemplateId: template.id, callSheetTemplateItemId: templateItem.id, callSheetTemplateChapterId: templateChapter.id,
       titleId: title.id, titleTemplateId: titleTemplate.id,
+      shotClockGoalId: shotClockGoal.id,
       clubId: club.id, playerId: player.id,
       // Removes the organization too (cascading to everything in it): use one made for the test
       cleanup: async () => {

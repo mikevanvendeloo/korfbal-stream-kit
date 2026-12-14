@@ -336,6 +336,14 @@ describe.runIf(runDb)('foreign ids in request bodies (integration)', () => {
     expect(await prisma.productionEvent.count({where: {productionId: own.productionId, title: 'Sec event'}})).toBe(0);
   });
 
+  it('does not show or delete the shot clock goals of another organization', async () => {
+    expect((await request(app).get(`/api/production/${a.productionId}/shotclock-goals`)).status).toBe(404);
+    expect((await request(app).delete(`/api/production/${a.productionId}/shotclock-goals/${a.shotClockGoalId}`)).status).toBe(404);
+    // A foreign goal id under an own production does not exist either
+    expect((await request(app).delete(`/api/production/${own.productionId}/shotclock-goals/${a.shotClockGoalId}`)).status).toBe(404);
+    expect(await runWithOrganization(a.organizationId, () => prisma.shotClockGoal.count({where: {id: a.shotClockGoalId}}))).toBe(1);
+  });
+
   it('refuses a hoofdstuk of another organization for an own template item, chapter position or event', async () => {
     const template = await prisma.callSheetTemplate.create({data: {name: 'Sec hoofdstukken'}});
     try {
