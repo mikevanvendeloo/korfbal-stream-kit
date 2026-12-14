@@ -34,6 +34,9 @@ A single live broadcast event. Links a MatchSchedule to all resources needed to 
 **Active Production**
 The one production with `isActive=true` within an Organisatie. Each organization has at most one active production (so two organizations can be live at the same time). All show control operations and Socket.io live state are scoped to the organization's active production. Activation is transactional — activating one production atomically deactivates the organization's others.
 
+**Schotklok bij doelpunt**
+The seconds the shot clock still showed when a goal was scored (`ShotClockGoal.shotClockSeconds`; null when unknown). Detected from the venue-bridge's score and shot clock readings during a running production, so the crew sees how early or late in the attack each goal fell. A goal that was wrongly detected is removed by a lower score or by hand.
+
 **Segment** *(retired)*
 Former name of a production's time block with its own duration and anchor, and of segment templates. Replaced by **Hoofdstuk**; don't use it for new work. Only older backups and exports still contain `segments` (read on restore), and the bezetting routes keep the path `/segments/:segmentId/...`.
 

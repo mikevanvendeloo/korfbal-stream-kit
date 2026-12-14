@@ -95,6 +95,7 @@ apps/korfbal-stream-api/
     │   ├── venueBridgeSocket.ts       # Namespace /venue-bridge: API key handshake, readings
     │   ├── venueConfig.ts             # Venue configuration sent to the bridge (config:apply)
     │   ├── venueData.ts               # Latest scoreboard/zaalklok/shot clock readings, bridge status
+    │   ├── shotClockGoals.ts          # Goals with the shot clock seconds (tracker I/O); shotClockGoalLogic.ts = pure detection and summary
     │   ├── vmixBridge.ts              # vMix calls and inputs through the bridge
     │   └── matchSchedule/             # Match schedule adapters
     │       ├── MatchScheduleProvider.ts              # Provider interface + normalized types
@@ -341,6 +342,8 @@ A hoofdstuk is `{id, productionId, name, orderIndex, minDurationSec}` (Minimale 
 | Method | Path | Description |
 |--------|------|-------------|
 | GET | /api/production/:id/chapters | The production's hoofdstukken in order |
+| GET | /api/production/:id/shotclock-goals | Goals with the shot clock seconds: `{productionId, items, summary}` (socket `shotclock_goals_update`, same body) |
+| DELETE | /api/production/:id/shotclock-goals/:goalId | Remove a wrongly detected goal (204) |
 | POST | /api/production/:id/chapters | New hoofdstuk at the end (`{name, minDurationSec?}`) |
 | PUT | /api/production/chapters/:chapterId | Rename and/or Minimale duur (`{name?, minDurationSec?}`, null or 0 clears it) |
 | DELETE | /api/production/chapters/:chapterId | Delete an empty hoofdstuk (409 when it has items) |
@@ -526,6 +529,7 @@ Season-bound endpoints (`GET /api/production`, `/api/production/matches`, `/api/
 | GET | /api/vmix/sponsor-names | Sponsor names data source |
 | GET | /api/vmix/sponsor-carrousel | Sponsor carrousel data source |
 | GET | /api/vmix/active-production/match | Match of the active production as one vMix row: teams, club logos, date/kickoff/attendance/live time, venue, referees, score, match + ball sponsor with logo (`services/vmixMatchInfo.ts`) |
+| GET | /api/vmix/active-production/shotclock-goals | One vMix row: latest goal (team, score, shot clock seconds) and per-team counts and averages of the shot clock at the goals (`services/shotClockGoals.ts`); empty values without goals |
 | GET | /api/vmix/active-production/staff | Staff of active production |
 | GET | /api/vmix/endpoints | List vMix data-source endpoints |
 | GET | /api/vmix/production/active/titles | Titles of active production |
