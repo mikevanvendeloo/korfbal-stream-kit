@@ -207,6 +207,7 @@ model Production {
   callSheetTemplateId Int?
   callSheets          CallSheet[]
   interviewSubjects   InterviewSubject[]
+  shotClockGoals      ShotClockGoal[]
   callSheetTemplate   CallSheetTemplate?         @relation(fields: [callSheetTemplateId], references: [id])
   matchSchedule       MatchSchedule              @relation(fields: [matchScheduleId], references: [id], onDelete: Cascade)
   productionEvents    ProductionEvent[]
@@ -747,6 +748,7 @@ model Organization {
   matchSource                       MatchSource?
   apiKeys                           OrganizationApiKey[]
   statsMatches                      StatsMatch[]
+  shotClockGoals                    ShotClockGoal[]
 }
 
 /// Settings of one organization (vMix, sponsor filters, scoreboard, club config). Installation-wide
@@ -816,4 +818,28 @@ model StatsMatch {
 
   @@unique([organizationId, team, tableName])
   @@index([organizationId, team, matchDate])
+}
+
+/// A goal during a running production with what the shot clock still showed (null when unknown).
+/// Detected from the venue-bridge's score and shot clock readings (services/shotClockGoals.ts).
+model ShotClockGoal {
+  id                Int          @id @default(autoincrement())
+  organizationId    Int          @default(dbgenerated("missing_organization_id()"))
+  productionId      Int
+  /// "home" or "away"
+  team              String
+  /// The score after the goal
+  homeScore         Int
+  awayScore         Int
+  /// The venue clock (seconds) at the goal
+  matchClockSeconds Int?
+  matchPart         Int?
+  /// Seconds the shot clock still had at the goal
+  shotClockSeconds  Int?
+  scoredAt          DateTime
+  createdAt         DateTime     @default(now())
+  production        Production   @relation(fields: [productionId], references: [id], onDelete: Cascade)
+  organization      Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, productionId])
 }

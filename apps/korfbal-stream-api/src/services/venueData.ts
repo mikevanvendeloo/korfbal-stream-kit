@@ -4,6 +4,7 @@ import {runWithOrganization} from './organizationContext';
 import {getBridge} from './venueBridge';
 import {liveOrganizationIds, updateVenueClock} from './productionState';
 import {emitToOrganizationId} from './socket';
+import {clearShotClockGoals, resetShotClockGoals, trackShotClockGoals} from './shotClockGoals';
 
 /** A device reading counts for this long after it arrived (the bridge sends again at least every 5 s). */
 export const READING_CURRENT_MS = 10_000;
@@ -87,11 +88,13 @@ export function emitStatusIfChanged(organizationId: number): void {
 /** A bridge connected: its old readings are gone, its configuration is not applied yet. */
 export function bridgeConnected(organizationId: number): void {
   data.set(organizationId, {devices: new Map(), config: {state: 'pending', error: null}});
+  resetShotClockGoals(organizationId);
   emitStatusIfChanged(organizationId);
 }
 
 export function bridgeDisconnected(organizationId: number): void {
   data.delete(organizationId);
+  resetShotClockGoals(organizationId);
   emitStatusIfChanged(organizationId);
 }
 
@@ -113,6 +116,7 @@ export function recordReading(organizationId: number, reading: VenueReading): vo
       }
     }
   }
+  trackShotClockGoals(organizationId, reading);
   emitStatusIfChanged(organizationId);
 }
 
@@ -120,4 +124,5 @@ export function recordReading(organizationId: number, reading: VenueReading): vo
 export function clearVenueData(): void {
   data.clear();
   lastEmitted.clear();
+  clearShotClockGoals();
 }

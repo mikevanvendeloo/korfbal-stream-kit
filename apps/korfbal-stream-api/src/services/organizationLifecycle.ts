@@ -1,6 +1,7 @@
 import {discardLiveState, restoreLiveState} from './productionState';
 import {timeSyncService} from './timeSyncService';
 import {discardPushMemory} from './vmixCallsheetPush';
+import {resetShotClockGoals} from './shotClockGoals';
 import {disconnectOrganizationSockets} from './socket';
 import {runWithOrganization} from './organizationContext';
 import {logger} from '../utils/logger';
@@ -15,6 +16,7 @@ export function stopOrganization(organizationId: number) {
   discardLiveState(organizationId);
   timeSyncService.discard(organizationId);
   discardPushMemory(organizationId);
+  resetShotClockGoals(organizationId);
   disconnectOrganizationSockets(organizationId);
   logger.info(`Organization ${organizationId} switched off: live state stopped and sockets closed`);
 }
