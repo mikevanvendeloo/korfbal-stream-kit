@@ -105,7 +105,7 @@ export default function ShotClockGoalsPanel({productionId, homeName, awayName}: 
   );
 }
 
-/** Read-only summary and full table for the production report */
+/** Read-only summary and full table for the Schotklok report (Rapport → Schotklok) */
 export function ShotClockGoalsReportSection({productionId, homeName, awayName}: { productionId: number; homeName?: string; awayName?: string }) {
   const {data} = useShotClockGoals(productionId);
   if (!data) return null;

@@ -86,6 +86,7 @@ function ReportSubTabs({id, rapport}: { id: number; rapport: string }) {
       <NavLink to={rapport} end className={subTabClass}>Productierapport</NavLink>
       <NavLink to={adminPaths.crewReport(id)} className={subTabClass}>Callsheet</NavLink>
       <NavLink to={adminPaths.timingReport(id)} className={subTabClass}>Tijdsanalyse</NavLink>
+      <NavLink to={adminPaths.shotClockReport(id)} className={subTabClass}>Schotklok</NavLink>
     </nav>
   );
 }

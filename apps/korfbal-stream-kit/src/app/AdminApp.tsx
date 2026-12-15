@@ -57,6 +57,7 @@ import AboutPage from '../pages/AboutPage';
 import SettingsPage from '../pages/SettingsPage';
 import {ErrorBoundary} from "../components/ErrorBoundary";
 import ProductionTimingReportPage from "../pages/ProductionTimingReportPage";
+import ShotClockReportPage from "../pages/ShotClockReportPage";
 import {useActiveSeason, useSeasonChangedSync} from "../hooks/useSeasons";
 import ThemeToggle from "../components/ThemeToggle";
 import VenueBridgeIndicator from "../components/VenueBridgeIndicator";
@@ -260,6 +261,7 @@ export default function AdminApp() {
               <Route path="rapport" element={<ProductionReportPage/>}/>
               <Route path="rapport/crew" element={<CrewReportPage/>}/>
               <Route path="rapport/tijdsanalyse" element={<ProductionTimingReportPage/>}/>
+              <Route path="rapport/schotklok" element={<ShotClockReportPage/>}/>
             </Route>
 
             <Route path="stamgegevens/draaiboek-templates" element={<CallSheetTemplatesPage />} />

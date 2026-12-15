@@ -20,6 +20,7 @@ export const adminPaths = {
   callSheet: (id: number | string, callSheetId: number | string) => `${ADMIN}/producties/${id}/callsheets/${callSheetId}`,
   crewReport: (id: number | string) => `${ADMIN}/producties/${id}/rapport/crew`,
   timingReport: (id: number | string) => `${ADMIN}/producties/${id}/rapport/tijdsanalyse`,
+  shotClockReport: (id: number | string) => `${ADMIN}/producties/${id}/rapport/schotklok`,
 
   callSheetTemplates: `${ADMIN}/stamgegevens/draaiboek-templates`,
   callSheetTemplate: (id: number | string) => `${ADMIN}/stamgegevens/draaiboek-templates/${id}`,

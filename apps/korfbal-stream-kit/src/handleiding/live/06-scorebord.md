@@ -20,7 +20,7 @@ Is er een actieve productie, dan staat onder de klokken het blok **Doelpunten**.
 - Daaronder staan de doelpunten, het nieuwste bovenaan: de stand (bijvoorbeeld *5–4*), de ploeg, de wedstrijdtijd met de helft en de schotklok bij het doelpunt. De schotklok heeft dezelfde kleuren als hierboven; *–* betekent dat de schotklok op dat moment niet te lezen was. Zonder doelpunten staat er *Nog geen doelpunten*.
 - Is een doelpunt ten onrechte herkend, bijvoorbeeld door een foute stand op het scorebord? Druk op **✕** achter het doelpunt en bevestig met **Verwijderen** (**Annuleren** laat het staan). De lijst en het gemiddelde worden meteen bijgewerkt, ook op andere schermen.
 
-Het blok wordt live bijgewerkt en is ook in vMix te gebruiken (zie [vMix koppelen](/admin/handleiding/vmix)). Na afloop staat de lijst in het productierapport.
+Het blok wordt live bijgewerkt en is ook in vMix te gebruiken (zie [vMix koppelen](/admin/handleiding/vmix)). Na afloop staat de lijst in het rapport [Schotklok](/admin/handleiding/rapportages#schotklok) van de productie.
 
 ## Verbinding met scorebord en schotklok
 
