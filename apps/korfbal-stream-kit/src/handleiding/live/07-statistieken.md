@@ -1,6 +1,10 @@
 # Statistieken
 
-**Statistieken** toont de wedstrijdstatistieken van de statistiek-pc in de zaal, zoals het Tweede Scherm ze laat zien. De cijfers komen via de *venue-bridge*, de app in de zaal die de pc uitleest.
+**Statistieken** toont de wedstrijdstatistieken van de statistiek-pc in de zaal, zoals het Tweede Scherm ze laat zien. Deze pagina staat niet in LIVE maar in de *venue-bridge*, de app in de zaal die de pc uitleest: alleen de bridge kan bij de statistiek-pc. Open haar in LIVE via **Overig → Statistieken (venue-bridge)** (die link staat er zodra de bridge verbonden is en zijn paginaadres meldt), of ga naar `http://<bridge>:3340/statistieken` op het netwerk van de zaal. Bovenaan de pagina van de bridge wissel je tussen **Status**, **Statistieken** en **Analyse**. Het seizoensoverzicht staat wel in LIVE: zie het hoofdstuk Seizoen.
+
+## Welk team
+
+De statistiek-pc heeft per team een eigen map (F1, F2, ...). Bovenaan staat bij **Team** welk team je ziet: standaard het team van de actieve productie, bijvoorbeeld *Team 2 (actieve productie)*; Streamz stuurt dat naar de bridge zodra je een productie activeert. Is er geen team bekend, dan staat er *Team 1 (standaard)*. Met de keuzelijst kijk je tijdelijk naar een ander team (1 tot en met 10); dat geldt alleen voor jouw scherm en verdwijnt als je de pagina opnieuw opent of weer *actieve productie* kiest.
 
 ## Live
 
@@ -37,20 +41,6 @@ Op het tabblad **Topscorers** staan de ploegen naast elkaar, met per ploeg de sp
 
 Op het tabblad **Wedstrijd uit database** kies je bij **Wedstrijd** een wedstrijd uit het Access-bestand van de statistiek-pc (nieuwste eerst). Je ziet per ploeg de totalen per speler over de hele wedstrijd, met het **%** van het totaal.
 
-## Seizoen
-
-Op het tabblad **Seizoen** staan de cijfers van het eigen team over het hele seizoen: vanaf de start van de zaalcompetitie van het actieve seizoen (Beheer, Instellingen), voor het team van de actieve productie.
-
-- **Topscorers eigen club**: per speler de doelpunten, de pogingen met het percentage en in hoeveel wedstrijden ze schoten. Een speler telt als één speler zolang de naam in de statistieken precies hetzelfde gespeld is.
-- **Teamcijfers**: voor het eigen team en de tegenstanders samen: doelpunten en pogingen, aanvallen, aanvallen met doelpunt, **aanvallen zonder schot**, **schoten per aanval**, hoeveel aanvallen 0, 1, 2, 3, 4 of 5+ schoten hadden, en het balverlies per soort.
-- **Gebaseerd op … wedstrijden**: de wedstrijden waar de cijfers uit komen, nieuwste eerst, met uitslag en per wedstrijd de aanvallen, zonder schot, schoten per aanval, het percentage met doelpunt, het balverlies en per vak de aanvallen / zonder doelpunt / zonder schot.
-
-Streamz bewaart elke wedstrijd van het eigen team uit het Access-bestand van de statistiek-pc vanaf de start van het seizoen (oudere wedstrijden in het bestand bewaart hij niet) zodra de venue-bridge het bestand kan lezen (via de share, robocopy of zijn lokale kopie), en werkt de lopende wedstrijd elke minuut bij. Zo blijven de cijfers er ook na de wedstrijd en als de statistiek-pc of de bridge er niet meer is: dit tabblad werkt ook als de bridge offline is. Wedstrijden van een ander team van de club (bijvoorbeeld *Fortuna2* in het bestand van het eerste) en van andere clubs telt Streamz niet mee. Een wedstrijd die niet op de statistiek-pc is bijgehouden, ontbreekt.
-
-Met **Nu bijwerken** leest Streamz het Access-bestand meteen, zonder op de volgende minuut te wachten. Kies **Alle teams** (het team van de actieve productie en elk team waarvan al wedstrijden bewaard zijn), een team, of **Ander team…** voor een team dat nog nooit is bijgewerkt. Doe dit na een wedstrijd van een ander team voordat de statisticus de pc afsluit: zo komt de eindstand er ook in als er al een andere productie actief is. Rechtsonder zie je per team wat er is bijgewerkt, of dat het bestand niet bereikbaar was.
-
-Staat er *Wedstrijden worden niet bijgewerkt*, dan kan de bridge het bestand niet lezen (alleen de live pagina, *Database gebruiken* uit, of de share niet bereikbaar) of is hij offline. De bewaarde wedstrijden blijven dan gewoon zichtbaar.
-
 ## Verbinding met de statistiek-pc
 
 Bovenaan staat of de venue-bridge en de statistiek-pc bereikbaar zijn; dat wordt elke 15 seconden opnieuw getest, en met **Verbinding testen** meteen:
@@ -70,7 +60,7 @@ Bij **Teamstatistieken** en **Topscorers** staat dezelfde bron onder de tabel. I
 
 ## Als er niets verschijnt
 
-- *De venue-bridge is offline*: de bridge in de zaal draait niet of heeft geen verbinding met Streamz. Kijk bij Beheer, Instellingen, Venue, en start de bridge.
+- De pagina opent niet: de bridge in de zaal draait niet. Kijk bij Beheer, Instellingen, Venue, en start de bridge. Een bridge zonder verbinding met Streamz laat de pagina wel zien, met het laatst ontvangen team en de laatst ontvangen instellingen.
 - *De statistiekenpagina is niet bereikbaar*: de statistiek-pc staat uit of het adres klopt niet (bij Beheer, Instellingen, Venue, Statistieken). Die pc kan ook even traag zijn; probeer het na een paar seconden opnieuw.
 - *Geen statistieken beschikbaar*: de share is niet bereikbaar en er is nog geen lokale kopie. Controleer de verbinding met de statistiek-pc.
 - *Database niet beschikbaar*: de database staat uit of is niet te lezen; alleen de spelers van de pagina zijn er dan.

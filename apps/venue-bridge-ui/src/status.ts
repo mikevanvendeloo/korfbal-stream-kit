@@ -22,6 +22,8 @@ export type BridgeStatus = {
   version: string;
   api: {connected: boolean; since: string | null; error: string | null};
   config: {state: 'none' | 'applied'; source: string | null; version: string | null; receivedAt: string | null};
+  /** The team of the active production, as the API sent it; 'default' (1) without one */
+  statsTeam: {value: string; from: 'production' | 'default'};
   devices: Record<'score' | 'clock' | 'shotclock', {state: DeviceState; ageMs: number | null}>;
   hosts: {scoreboard: string | null; shotclock: string | null};
   vmix: {id: string; name: string; host: string; state: 'ok' | 'unreachable' | 'unknown'; ageMs: number | null}[];

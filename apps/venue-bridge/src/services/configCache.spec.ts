@@ -73,14 +73,15 @@ describe('config cache', () => {
     expect(new ConfigCache(file).loadFromFile()).toBe(false);
   });
 
-  it('remembers the statistics team across a restart', async () => {
+  it('takes the statistics team from the configuration, also after a restart', async () => {
     const cache = new ConfigCache(file);
-    cache.apply(venueConfig());
-    cache.rememberTeam('2');
+    expect(cache.statsTeam).toBe('1');
+    cache.apply(venueConfig({statsTeam: '2'}));
     await cache.flush();
+    expect(cache.statsTeam).toBe('2');
     const again = new ConfigCache(file);
     again.loadFromFile();
     expect(again.statsTeam).toBe('2');
-    expect(new ConfigCache(file).statsTeam).toBe('1');
+    expect(cache.apply(venueConfig({statsTeam: '../x'})).ok).toBe(false);
   });
 });

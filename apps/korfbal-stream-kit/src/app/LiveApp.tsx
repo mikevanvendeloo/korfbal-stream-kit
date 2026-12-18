@@ -1,13 +1,12 @@
 import React from 'react';
 import {Link, Route, Routes, useLocation} from 'react-router-dom';
-import {MdClose, MdExpandMore, MdInfo, MdInsights, MdMenu, MdMic, MdPlayCircleFilled, MdBarChart, MdSettings, MdSpaceDashboard, MdTableChart, MdVideocam, MdViewList} from 'react-icons/md';
+import {MdBarChart, MdClose, MdExpandMore, MdInfo, MdMenu, MdMic, MdOpenInNew, MdPlayCircleFilled, MdSettings, MdSpaceDashboard, MdTableChart, MdVideocam, MdViewList} from 'react-icons/md';
 import {NavDropdown, navMenuItemClass} from '../components/NavDropdown';
 import ActiveProductionPage from '../pages/ActiveProductionPage';
 import ScoreboardPage from '../pages/ScoreboardPage';
 import LiveVmixPage from '../pages/LiveVmixPage';
 import AboutPage from '../pages/AboutPage';
-import StatisticsPage from '../pages/StatisticsPage';
-import AnalysisPage from '../pages/AnalysisPage';
+import SeasonPage from '../pages/SeasonPage';
 import InterviewsPage from '../pages/InterviewsPage';
 import ManualView from '../handleiding/ManualView';
 import HelpButton from '../handleiding/HelpButton';
@@ -23,6 +22,8 @@ import {ErrorBoundary} from '../components/ErrorBoundary';
 import {useCurrentOrganization} from '../components/OrganizationGate';
 import {OrganizationMenu, OrganizationMenuItems} from '../components/OrganizationMenu';
 import OrganizationLogo from '../components/OrganizationLogo';
+import {useVenueBridgeStatus} from '../hooks/useVenueBridgeStatus';
+import {bridgeStatisticsUrl} from '../lib/venueBridge';
 
 /**
  * The LIVE screens. The Show Caller has no entry of its own: it is a tile on the Callsheet's position
@@ -37,8 +38,7 @@ const links = [
 
 /** Less used during a show: together under "Overig" */
 const moreLinks: typeof links = [
-  {to: '/statistieken', label: 'Statistieken', icon: MdBarChart, also: null},
-  {to: '/analyse', label: 'Analyse', icon: MdInsights, also: null},
+  {to: '/seizoen', label: 'Seizoen', icon: MdBarChart, also: null},
   {to: '/vmix', label: 'vMix', icon: MdVideocam, also: null},
 ];
 
@@ -72,6 +72,8 @@ function PhoneOrganizationSection() {
 
 function LiveNav() {
   const {pathname} = useLocation();
+  // The statistics live in the venue-bridge's own screens: a link there when the bridge reports its page address
+  const bridgeStatistics = bridgeStatisticsUrl(useVenueBridgeStatus().data?.pageUrl);
   const [menuOpen, setMenuOpen] = React.useState(false);
   // The organization and gear menus on wide screens: one open at a time
   const [openMenu, setOpenMenu] = React.useState<'organization' | 'gear' | 'more' | null>(null);
@@ -116,6 +118,13 @@ function LiveNav() {
                 </li>
               );
             })}
+            {bridgeStatistics && (
+              <li>
+                <a href={bridgeStatistics} target="_blank" rel="noreferrer" className={navMenuItemClass}>
+                  <MdOpenInNew/><span>Statistieken (venue-bridge)</span>
+                </a>
+              </li>
+            )}
           </NavDropdown>
         </nav>
         <div className="flex items-center gap-3 shrink-0">
@@ -180,6 +189,14 @@ function LiveNav() {
                 </li>
               );
             })}
+            {bridgeStatistics && (
+              <li>
+                <a href={bridgeStatistics} target="_blank" rel="noreferrer"
+                   className="flex items-center gap-3 px-2 py-3 rounded-md text-base text-gray-700 dark:text-gray-300">
+                  <MdOpenInNew className="w-5 h-5"/>Statistieken (venue-bridge)
+                </a>
+              </li>
+            )}
           </ul>
           <PhoneOrganizationSection/>
           <div className="flex flex-wrap items-center gap-2 border-t border-gray-200 dark:border-gray-800 mt-2 pt-3 pb-1">
@@ -222,8 +239,7 @@ export default function LiveApp() {
             <Route path="callsheet/:legacyId/:positionSlug" element={<LegacyLiveAddress base="callsheet"/>}/>
             <Route path="show-caller/:legacyId/:positionSlug" element={<LegacyLiveAddress base="show-caller"/>}/>
             <Route path="interviews" element={<InterviewsPage/>}/>
-            <Route path="statistieken" element={<StatisticsPage/>}/>
-            <Route path="analyse" element={<AnalysisPage/>}/>
+            <Route path="seizoen" element={<SeasonPage/>}/>
             <Route path="vmix" element={<LiveVmixPage/>}/>
             <Route path="over" element={<AboutPage/>}/>
             <Route path="handleiding" element={<ManualView part="live"/>}/>

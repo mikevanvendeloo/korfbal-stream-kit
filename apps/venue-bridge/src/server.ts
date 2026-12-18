@@ -37,6 +37,12 @@ function requireApiKey(expected: string) {
   };
 }
 
+/** The statistics routes the page may call (paths as Express sees them below `/bridge/stats`) */
+const STATS_PAGE_PATHS = [/^\/status$/, /^\/live$/, /^\/live\/players$/, /^\/matches$/, /^\/matches\/[^/]+\/players$/, /^\/team-stats$/, /^\/top-scorers$/, /^\/analysis$/];
+
+/** The addresses of the page's own screens (client-side routes) */
+const PAGE_ROUTES = ['/statistieken', '/analyse'];
+
 const PLACEHOLDER_PAGE = `<!doctype html>
 <html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Venue-bridge</title></head>
@@ -63,10 +69,25 @@ export function createApp(parts: ServerParts): Express {
 
   // For the page: no key, no secrets
   app.get('/bridge/status', (_req, res) => res.json(buildStatus(parts)));
+  // The statistics for the page: the same in-process handlers as `/api/stats/*` (and the API's questions), without key and
+  // read-only. Only the routes the page uses; the team is the active production's unless the page asks for another one.
+  app.use('/bridge/stats', async (req: Request, res: Response) => {
+    const route = req.path;
+    if (req.method !== 'GET' || !STATS_PAGE_PATHS.some((p) => p.test(route))) return res.status(404).json({error: 'Niet gevonden'});
+    const query = new URLSearchParams(req.url.includes('?') ? req.url.slice(req.url.indexOf('?') + 1) : '');
+    // `team` on the live routes is home/away, not a database team
+    if (!query.has('team') && !/^\/live/.test(route)) query.set('team', cache.statsTeam);
+    const search = query.toString();
+    const answer = await handleStatsRequest(`${route}${search ? `?${search}` : ''}`);
+    for (const [name, value] of Object.entries(answer.headers)) if (name !== 'content-type') res.setHeader(name, value);
+    return res.status(answer.status).json(answer.body);
+  });
   // The built status page; without a build (dev) a small placeholder
   const pageDir = parts.pageDir ?? process.env.PAGE_DIR ?? path.join(__dirname, 'public');
   if (fs.existsSync(path.join(pageDir, 'index.html'))) {
     app.use(express.static(pageDir, {index: 'index.html', maxAge: '1h', setHeaders: (res, file) => { if (file.endsWith('index.html')) res.setHeader('Cache-Control', 'no-cache'); }}));
+    // The pages of the page: real addresses (also after a reload or from a bookmark) all show the one index.html
+    app.get(PAGE_ROUTES, (_req, res) => res.setHeader('Cache-Control', 'no-cache').sendFile(path.resolve(pageDir, 'index.html')));
   } else {
     app.get('/', (_req, res) => res.type('html').send(PLACEHOLDER_PAGE));
   }

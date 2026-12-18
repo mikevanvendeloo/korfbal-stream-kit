@@ -2,7 +2,7 @@
 
 **Analyse** laat zien wat er in de wedstrijd gebeurt, vooral voor de analist in de rust. Waar **Statistieken** de totalen toont, zie je hier wanneer een ploeg wegzakte, welk vak het lastig heeft, welke duels verloren gaan en waar de schoten vandaan komen.
 
-De cijfers komen uit het statistiekenbestand (de Access-database) op de statistiek-pc, van de wedstrijd waar nu het laatst in is geturfd. De live statistiekenpagina heeft geen tijden en geen duels. Zonder database staat er daarom **De analyse heeft het statistiekenbestand nodig**. De pagina ververst zichzelf elke 15 seconden.
+Deze pagina staat in de *venue-bridge* (in LIVE: **Overig → Statistieken (venue-bridge)**, daarna **Analyse** bovenaan; of `http://<bridge>:3340/analyse`), niet in LIVE zelf. Het team is het team van de actieve productie; met de keuzelijst **Team** bovenaan kijk je tijdelijk naar een ander team (zie het hoofdstuk Statistieken). De cijfers komen uit het statistiekenbestand (de Access-database) op de statistiek-pc, van de wedstrijd waar nu het laatst in is geturfd. De live statistiekenpagina heeft geen tijden en geen duels. Zonder database staat er daarom **De analyse heeft het statistiekenbestand nodig**. De pagina ververst zichzelf elke 15 seconden.
 
 Thuis is altijd de eigen ploeg (geel), uit de tegenstander (rood).
 
@@ -52,5 +52,5 @@ De kaarten **Per vak**, **Duels** en **Balverlies per soort** hebben de knoppen 
 
 ## Als het niet werkt
 
-- **De venue-bridge is offline**: de app in de zaal die de statistiek-pc uitleest draait niet of heeft geen verbinding. Zie het hoofdstuk Statistieken.
+- De pagina opent niet: de venue-bridge in de zaal draait niet. Zie het hoofdstuk Statistieken.
 - **De analyse heeft het statistiekenbestand nodig**: de database staat uit, de share is niet bereikbaar, of er is nog niets geturfd. **Statistieken** werkt dan nog wel met de live pagina.

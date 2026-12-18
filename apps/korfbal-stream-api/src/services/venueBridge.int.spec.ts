@@ -286,6 +286,23 @@ describe.runIf(runDb)('venue-bridge: readings, status, configuration, vMix (inte
       });
     });
 
+    it('sends the team of the active production, again when another production is activated', async () => {
+      await runWithOrganization(orgId, () => setSetting('productionTeamNames', ['Venue Team 2']));
+      const show = await createProductionScenario(prisma, {organizationId: orgId, active: false, match: {homeTeamName: 'Venue Team 2', awayTeamName: 'Tegenstander 1'}});
+      try {
+        const bridge = await connect();
+        await waitFor(() => bridge.requestsOf(VENUE_EVENTS.configApply).length === 1);
+        expect(bridge.requestsOf(VENUE_EVENTS.configApply)[0].config.statsTeam).toBeUndefined();
+        const res = await request(app).post(`/api/production/${show.productionId}/activate`);
+        expect(res.status, res.text).toBe(200);
+        await waitFor(() => bridge.requestsOf(VENUE_EVENTS.configApply).length === 2, 1500);
+        expect(bridge.requestsOf(VENUE_EVENTS.configApply)[1].config.statsTeam).toBe('2');
+      } finally {
+        await show.cleanup();
+        await runWithOrganization(orgId, () => setSetting('productionTeamNames', null as never));
+      }
+    });
+
     it('shows the configuration as refused with the bridge\'s reason', async () => {
       const bridge = await connect();
       bridge.on(VENUE_EVENTS.configApply, () => ({ok: false, error: 'scoreboard.url: Invalid url'}));

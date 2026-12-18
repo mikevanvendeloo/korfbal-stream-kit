@@ -2,6 +2,7 @@ import {useState} from 'react';
 import {useQuery} from '@tanstack/react-query';
 import {Button, Card, CardContent, CardHeader, CardTitle, KeyValueRow, StatusBadge, type StatusTone} from '@korfbal-stream-kit/ui';
 import {fetchBridgeStatus, REFRESH_MS, type BridgeStatus, type DatabaseStatus, type DeviceState} from './status';
+import {teamLabel} from './stats/useStatsTeam';
 
 const DEVICE_LABEL: Record<keyof BridgeStatus['devices'], string> = {score: 'Scorebord', clock: 'Zaalklok', shotclock: 'Shotclock'};
 
@@ -187,6 +188,7 @@ export default function StatusPage() {
 
       <Section title="Statistieken">
         <dl>
+          <KeyValueRow label="Team">{teamLabel(data.statsTeam)}</KeyValueRow>
           <KeyValueRow label="Pagina">{data.stats.page === 'configured' ? 'Ingesteld' : 'Niet ingesteld'}</KeyValueRow>
           <KeyValueRow label="Database">
             {data.stats.database === 'enabled'

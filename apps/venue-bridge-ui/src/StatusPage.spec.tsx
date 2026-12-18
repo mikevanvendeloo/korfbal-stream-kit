@@ -9,6 +9,7 @@ const base: BridgeStatus = {
   version: '1.2.3',
   api: {connected: true, since: '2026-11-05T18:00:00.000Z', error: null},
   config: {state: 'applied', source: 'api', version: 'abc123', receivedAt: '2026-11-05T18:00:01.000Z'},
+  statsTeam: {value: '2', from: 'production'},
   devices: {score: {state: 'ok', ageMs: 1000}, clock: {state: 'ok', ageMs: 1000}, shotclock: {state: 'not-configured', ageMs: null}},
   hosts: {scoreboard: '192.168.1.20:8080', shotclock: null},
   vmix: [{id: 'a', name: 'Stream-pc', host: '192.168.1.30:8088', state: 'ok', ageMs: 4000}],

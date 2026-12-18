@@ -116,7 +116,7 @@ The API SHALL forward `GET /api/stats/analysis` to the bridge with `?team=` of t
 - **THEN** the API answers 503 with the same message
 
 ### Requirement: LIVE page Analyse
-The kit SHALL have a LIVE page Analyse (`/analyse`, nav item "Analyse") with four cards: Verloop, Per vak, Duels, and Schotkaart en balverlies. Cards with halves SHALL have a switch between total, 1e helft and 2e helft. The page SHALL poll every 15 s, show the source line as on Statistieken, and show times as "tijd volgens de statistiek-pc", not as scoreboard playing time.
+The venue-bridge UI SHALL have a page Analyse (`/analyse`, in the bridge navigation Status, Statistieken, Analyse; the kit links to the bridge's Statistieken under Overig) with four cards: Verloop, Per vak, Duels, and Schotkaart en balverlies. Cards with halves SHALL have a switch between total, 1e helft and 2e helft. The page SHALL poll every 15 s, show the source line as on Statistieken, and show times as "tijd volgens de statistiek-pc", not as scoreboard playing time.
 
 #### Scenario: Readable on a phone
 - **WHEN** the page is shown 360 px wide

@@ -55,6 +55,14 @@ De kaart **Statistieken** toont of de pagina en de database aan staan, of `/stat
 
 Paden op de share of in `/data` staan er niet op, alleen de meldingen van de bridge zelf. Ververst elke 2 seconden en werkt op een telefoon. De gegevens komen van `GET /bridge/status`. `GET /health` is voor de containercheck (`{ok, connected, devices}`, ook 200 als de API weg is).
 
+### Statistieken en Analyse
+
+Alleen de bridge leest de statistiek-pc, dus de schermen met de wedstrijdstatistieken staan hier en niet in de Kit. Bovenaan de pagina wissel je tussen **Status** (`/`), **Statistieken** (`/statistieken`: live, teamstatistieken, topscorers en een wedstrijd uit de database) en **Analyse** (`/analyse`: verloop, per vak, duels, schotkaart en balverlies). Het seizoensoverzicht blijft in de Kit (LIVE, Overig, Seizoen): dat komt uit de wedstrijden die de API bewaart.
+
+- **Team**: de API stuurt het team van de actieve productie mee in de configuratie (`statsTeam`, alleen cijfers; opnieuw bij het activeren van een productie en bij een wijziging van de eigen teamnamen of de wedstrijd), de bridge bewaart het in zijn cachebestand en toont *Team 2 (actieve productie)*. Zonder team van de API: *Team 1 (standaard)*. Met de keuzelijst **Team** (1 tot en met 10) kijk je tijdelijk naar een ander team; dat blijft in de browser en verandert niets aan de bridge.
+- De pagina's halen hun gegevens op bij `GET /bridge/stats/<route>` (alleen-lezen, zonder sleutel, dezelfde handlers als de reserve-API en `stats:request`): `status`, `live`, `live/players`, `matches`, `matches/<tabel>/players`, `team-stats`, `top-scorers` en `analysis`. Een route daarbuiten of een andere methode geeft 404; `?team=` moet 1 of 2 cijfers zijn, anders 400. Zonder `?team=` geldt het team van de actieve productie. De Kit linkt er vanuit LIVE naar (Overig, *Statistieken (venue-bridge)*) via `BRIDGE_PAGE_URL`.
+- `/statistieken` en `/analyse` zijn echte adressen: de bridge geeft er dezelfde `index.html` voor (herladen en bladwijzers werken).
+
 ## De reserve-API
 
 Valt de verbinding met de API weg, dan blijven vMix en de Stream Deck in de zaal werken met de adressen van de bridge. Ze vragen **dezelfde API-sleutel** als de bridge zelf (`?key=<sleutel>` of de header `X-Api-Key`):
@@ -237,7 +245,7 @@ Ook zonder debug staan `Statistics share not readable, trying the local copy` en
 
 - De bridge schrijft alleen naar `COPY_DIR` (kopie van de database) en `CONFIG_FILE` (rechten 600), nooit naar `STATS_DIR` of de share (die opent hij alleen om te lezen).
 - De sleutel staat nergens in de logs, op de pagina of in `/bridge/status`; de reserve-API vergelijkt hem tijdveilig.
-- De pagina en `/bridge/status` hebben geen sleutel: zet de poort alleen open op het netwerk van de zaal.
+- De pagina, `/bridge/status` en `/bridge/stats/*` (alleen-lezen) hebben geen sleutel: zet de poort alleen open op het netwerk van de zaal.
 - Paden binnen `STATS_DIR` of de share: geen `..`, geen absolute paden, alleen `.mdb`/`.accdb` (database) en `.html`/`.htm` (pagina), groottelimiet; het teamnummer is alleen cijfers.
 - Een share die hangt kan de bridge niet blokkeren: één bewerking tegelijk, een tijdslimiet op elke toegang en eerst een poortcontrole van de pc.
 - De container draait als non-root (uid 1000), zonder shell.

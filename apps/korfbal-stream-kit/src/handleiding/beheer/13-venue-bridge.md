@@ -36,10 +36,10 @@ De bridge heeft een statuspagina op `http://<bridge>:3340/`, voor iedereen op he
 - of de bridge **verbonden is met de API**, en sinds wanneer; zo niet, dan staat er *Niet verbonden met de API*;
 - wanneer de **configuratie** voor het laatst is ontvangen en welke versie;
 - per apparaat (scorebord, zaalklok, schotklok) en per vMix-pc de **status** en hoe lang geleden de laatste meting was;
-- bij **Statistieken** of de pagina en de database aan staan en, met de database aan, hoe het lezen van WEDSTRIJDEN.mdb gaat (zie hieronder);
+- bij **Statistieken** welk team de bridge van Streamz kreeg (het team van de actieve productie, anders *standaard*) en of de pagina en de database aan staan en, met de database aan, hoe het lezen van WEDSTRIJDEN.mdb gaat (zie hieronder);
 - de **reserve-adressen** (zie hieronder), met een knop om ze te kopiëren.
 
-De pagina werkt zichzelf elke 2 seconden bij en is ook op een telefoon te lezen. Dezelfde link staat op de kaart Venue-bridge in Beheer; die werkt alleen op het netwerk van de zaal.
+Bovenaan staat een balk met **Status**, **Statistieken** en **Analyse**: de statistieken en de analyse van de wedstrijd (zie het LIVE-hoofdstuk *Statistieken*) staan alleen op de pagina van de bridge, want alleen de bridge leest de statistiek-pc. Ze hebben een eigen adres (`http://<bridge>:3340/statistieken` en `/analyse`), ook zonder sleutel en alleen-lezen. De statuspagina werkt zichzelf elke 2 seconden bij en alles is ook op een telefoon te lezen. Dezelfde link staat op de kaart Venue-bridge in Beheer; die werkt alleen op het netwerk van de zaal.
 
 ### Statistieken op de pagina
 

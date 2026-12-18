@@ -1,8 +1,8 @@
 import {useState, type ReactNode} from 'react';
 import {useQuery} from '@tanstack/react-query';
-import StatsConnectionStatus from '../components/StatsConnectionStatus';
-import {useStatsConnection} from '../hooks/useStatsConnection';
-import {fetchMatchAnalysis, type AnalysisRatio, type AnalysisSide, type AttackFigures, type MatchAnalysis, type ShotKind, type Split, type TurnoverKinds} from '../lib/statsApi';
+import StatsHeader from './StatsHeader';
+import {useStatsTeam} from './useStatsTeam';
+import {fetchMatchAnalysis, type AnalysisRatio, type AnalysisSide, type AttackFigures, type MatchAnalysis, type ShotKind, type Split, type TurnoverKinds} from './statsApi';
 import {sourceLabel} from './StatisticsPage';
 
 const POLL_MS = 15_000;
@@ -283,18 +283,13 @@ function ShotsCard({a, names}: {a: MatchAnalysis; names: Record<AnalysisSide, st
 
 /** LIVE → Analyse: what is happening in the match, for the analist (in the rust). Database only. */
 export default function AnalysisPage() {
-  const connection = useStatsConnection(true);
-  const bridgeOffline = connection.data?.bridge.ok === false;
-  const {data, error, isLoading} = useQuery({queryKey: ['stats', 'analysis'], queryFn: fetchMatchAnalysis, refetchInterval: POLL_MS, enabled: !bridgeOffline});
+  const {override} = useStatsTeam();
+  const {data, error, isLoading} = useQuery({queryKey: ['stats', 'analysis', override], queryFn: () => fetchMatchAnalysis(override), refetchInterval: POLL_MS});
   const names: Record<AnalysisSide, string> = {own: data?.teams.own ?? 'Thuis', opponent: data?.teams.opponent ?? 'Uit'};
   return (
-    <div className="container py-4 min-w-0">
-      <h1 className="text-xl font-semibold mb-3">Analyse</h1>
-      <div className="mb-4">
-        <StatsConnectionStatus auto/>
-      </div>
-      {bridgeOffline ? <p role="alert" className="p-4 rounded-md border border-red-200 bg-red-50 text-red-700 dark:bg-red-900/30 dark:border-red-800 dark:text-red-300">De venue-bridge is offline</p>
-        : isLoading ? <p className="p-4 text-gray-600 dark:text-gray-300">Laden...</p>
+    <div className="min-w-0">
+      <StatsHeader title="Analyse"/>
+      {isLoading ? <p className="p-4 text-gray-600 dark:text-gray-300">Laden...</p>
           : error && !data ? <p role="alert" className="p-4 text-red-700 dark:text-red-300">{(error as Error).message}</p>
             : data ? (
               <>

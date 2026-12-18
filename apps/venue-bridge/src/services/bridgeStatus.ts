@@ -42,6 +42,8 @@ export function buildStatus(parts: BridgeStatusParts, now = Date.now()) {
     version: parts.version,
     api: {connected: api.connected, since: api.since, error: api.error},
     config: parts.getConfigState(),
+    // The team of the active production (from the API's configuration), else 1
+    statsTeam: {value: config?.statsTeam ?? '1', from: config?.statsTeam ? 'production' as const : 'default' as const},
     devices: deviceStates(parts.readers, now),
     hosts: {
       scoreboard: config?.scoreboard.url ? hostOf(config.scoreboard.url) : null,

@@ -31,6 +31,8 @@ export const VenueConfigSchema = z.object({
     keepCopy: z.boolean(),
   }),
   vmix: VmixInstancesConfigSchema,
+  /** The statistics team (digits only, the `{team}` of the database path) of the active production; absent: the bridge uses 1 */
+  statsTeam: z.string().regex(/^\d{1,2}$/, 'Ongeldig teamnummer').optional(),
   /** Hash of the content, so a bridge and the API can tell whether they agree */
   version: z.string().min(1).max(100),
 });

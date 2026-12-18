@@ -32,6 +32,7 @@ import {callsheetControlsRouter} from './production/callsheet-controls';
 import {productionShotClockGoalsRouter} from './production/production-shotclock-goals';
 import {clearStatsTeamCache, resolveStatsTeam} from '../services/stats/statsTeam';
 import {syncFinalForTeam} from '../services/stats/statsSync';
+import {scheduleVenueConfigPush} from '../services/venueConfig';
 
 export const productionRouter: Router = Router();
 
@@ -80,6 +81,8 @@ async function activateProduction(id: number) {
   // LIVE always shows the active production: open callsheets and show callers switch to it
   emitToOrganization('active_production_changed', {productionId: id});
   clearStatsTeamCache();
+  // The bridge shows the statistics of the new production's team
+  scheduleVenueConfigPush();
   if (previousTeam) void syncFinalForTeam(previousTeam);
   return prisma.production.findUnique({ where: { id }, include: { matchSchedule: true } });
 }

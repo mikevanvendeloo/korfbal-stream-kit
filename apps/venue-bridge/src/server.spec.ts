@@ -154,6 +154,45 @@ describe('bridge server', () => {
     expect(text).not.toContain('WEDSTRIJDEN');
   });
 
+  it('shows the statistics team of the active production in the status, else 1 as default', async () => {
+    expect((await request(app).get('/bridge/status')).body.statsTeam).toEqual({value: '1', from: 'default'});
+    cache.apply(venueConfig({statsTeam: '3'}));
+    expect((await request(app).get('/bridge/status')).body.statsTeam).toEqual({value: '3', from: 'production'});
+  });
+
+  describe('/bridge/stats for the page (no key, read-only)', () => {
+    it('answers the statistics routes the page uses, without a key', async () => {
+      const live = await request(app).get('/bridge/stats/live');
+      expect(live.status).toBe(200);
+      expect(live.body.home).toBeDefined();
+      const matches = await request(app).get('/bridge/stats/matches');
+      expect(matches.status).toBe(200);
+      expect(matches.headers['x-stats-source']).toBe('page');
+      for (const route of ['team-stats', 'top-scorers', 'status', 'matches/live/players']) {
+        expect((await request(app).get(`/bridge/stats/${route}`)).status, route).toBe(200);
+      }
+      expect((await request(app).get('/bridge/stats/analysis')).status).toBe(503);
+      expect((await request(app).get('/bridge/stats/live/players?team=away')).status).toBe(200);
+    });
+
+    it('uses the team of the active production unless the page asks for another one, and refuses a team that is not digits', async () => {
+      setConfigForTests({statsDir: fs.mkdtempSync(path.join(os.tmpdir(), 'bridge-team-'))});
+      cache.apply(venueConfig({stats: {pageUrl: null, mdbPath: 'F{team}/WEDSTRIJDEN.mdb', mdbEnabled: true, shareHost: null, keepCopy: false}, statsTeam: '2'}));
+      expect((await request(app).get('/bridge/stats/status')).body.team).toEqual({value: '2'});
+      expect((await request(app).get('/bridge/stats/status?team=5')).body.team).toEqual({value: '5'});
+      for (const team of ['zz', '../x', '123']) expect((await request(app).get('/bridge/stats/status').query({team})).status, team).toBe(400);
+    });
+
+    it('answers nothing else: other routes and other methods are 404, errors say nothing of the inside', async () => {
+      for (const route of ['players', 'current/players', 'matches/x/rows', 'matches/x/actions', 'nothing', '../health']) {
+        expect((await request(app).get(`/bridge/stats/${route}`)).status, route).toBe(404);
+      }
+      expect((await request(app).post('/bridge/stats/live')).status).toBe(404);
+      const res = await request(app).get('/bridge/stats/analysis');
+      expect(JSON.stringify(res.body)).not.toMatch(/secret-token|127\.0\.0\.1|\/tmp/);
+    });
+  });
+
   it('serves a placeholder page', async () => {
     const res = await request(app).get('/');
     expect(res.status).toBe(200);
@@ -173,6 +212,9 @@ describe('bridge server', () => {
       });
       expect((await request(withPage).get('/')).text).toContain('Bridge status');
       expect((await request(withPage).get('/assets/app.js')).status).toBe(200);
+      // The page's own screens have real addresses
+      for (const screen of ['/statistieken', '/analyse']) expect((await request(withPage).get(screen)).text, screen).toContain('Bridge status');
+      expect((await request(withPage).get('/nergens')).status).toBe(404);
       expect((await request(withPage).get('/bridge/status')).status).toBe(200);
     } finally {
       fs.rmSync(dir, {recursive: true, force: true});

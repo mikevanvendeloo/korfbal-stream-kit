@@ -52,11 +52,3 @@ export function handleStatsRequest(pathAndQuery: string): Promise<StatsAnswer> {
   });
 }
 
-/** The `team` query of a statistics path, for the fallback API to remember. */
-export function teamOfPath(pathAndQuery: string): string | null {
-  try {
-    return new URL(pathAndQuery, 'http://bridge.local').searchParams.get('team');
-  } catch {
-    return null;
-  }
-}

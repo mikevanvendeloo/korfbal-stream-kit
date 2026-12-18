@@ -239,6 +239,9 @@ settingsRouter.put('/club-config', async (req, res, next) => {
     const parsed = ClubConfigSchema.parse(req.body);
     if (!(await setOwnClubId(parsed.ownClubId))) return res.status(400).json({error: 'Club bestaat niet'});
     await setSetting(PRODUCTION_TEAM_NAMES_KEY, parsed.productionTeamNames);
+    // The own team of the active production may change with the names
+    clearStatsTeamCache();
+    scheduleVenueConfigPush();
     const dayPlanning = {...(await getDayPlanningSettings())};
     if (parsed.crewCallMinutes !== undefined) dayPlanning.crewCallMinutes = parsed.crewCallMinutes;
     if (parsed.setupMinutes !== undefined) dayPlanning.setupMinutes = parsed.setupMinutes;

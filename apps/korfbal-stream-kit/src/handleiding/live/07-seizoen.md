@@ -1,0 +1,13 @@
+# Seizoen
+
+**Seizoen** (LIVE, onder **Overig**) toont de cijfers van het eigen team over het hele seizoen: vanaf de start van de zaalcompetitie van het actieve seizoen (Beheer, Instellingen), voor het team van de actieve productie. Deze pagina werkt ook als de venue-bridge offline is: de cijfers komen uit de wedstrijden die Streamz zelf bewaard heeft. De live cijfers van de lopende wedstrijd staan op de pagina **Statistieken** van de venue-bridge (zie het hoofdstuk Statistieken).
+
+- **Topscorers eigen club**: per speler de doelpunten, de pogingen met het percentage en in hoeveel wedstrijden ze schoten. Een speler telt als één speler zolang de naam in de statistieken precies hetzelfde gespeld is.
+- **Teamcijfers**: voor het eigen team en de tegenstanders samen: doelpunten en pogingen, aanvallen, aanvallen met doelpunt, **aanvallen zonder schot**, **schoten per aanval**, hoeveel aanvallen 0, 1, 2, 3, 4 of 5+ schoten hadden, en het balverlies per soort.
+- **Gebaseerd op … wedstrijden**: de wedstrijden waar de cijfers uit komen, nieuwste eerst, met uitslag en per wedstrijd de aanvallen, zonder schot, schoten per aanval, het percentage met doelpunt, het balverlies en per vak de aanvallen / zonder doelpunt / zonder schot.
+
+Streamz bewaart elke wedstrijd van het eigen team uit het Access-bestand van de statistiek-pc vanaf de start van het seizoen (oudere wedstrijden in het bestand bewaart hij niet) zodra de venue-bridge het bestand kan lezen (via de share, robocopy of zijn lokale kopie), en werkt de lopende wedstrijd elke minuut bij. Zo blijven de cijfers er ook na de wedstrijd en als de statistiek-pc of de bridge er niet meer is: deze pagina werkt ook als de bridge offline is. Wedstrijden van een ander team van de club (bijvoorbeeld *Fortuna2* in het bestand van het eerste) en van andere clubs telt Streamz niet mee. Een wedstrijd die niet op de statistiek-pc is bijgehouden, ontbreekt.
+
+Met **Nu bijwerken** leest Streamz het Access-bestand meteen, zonder op de volgende minuut te wachten. Kies **Alle teams** (het team van de actieve productie en elk team waarvan al wedstrijden bewaard zijn), een team, of **Ander team…** voor een team dat nog nooit is bijgewerkt. Doe dit na een wedstrijd van een ander team voordat de statisticus de pc afsluit: zo komt de eindstand er ook in als er al een andere productie actief is. Rechtsonder zie je per team wat er is bijgewerkt, of dat het bestand niet bereikbaar was.
+
+Staat er *Wedstrijden worden niet bijgewerkt*, dan kan de bridge het bestand niet lezen (alleen de live pagina, *Database gebruiken* uit, of de share niet bereikbaar) of is hij offline. De bewaarde wedstrijden blijven dan gewoon zichtbaar.

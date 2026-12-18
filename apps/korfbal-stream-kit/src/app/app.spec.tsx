@@ -105,6 +105,19 @@ describe('App', () => {
     expect(screen.getByRole('link', {name: 'Over deze app'})).toHaveAttribute('href', '/over');
   });
 
+  it('lists Seizoen under Overig and links to the bridge own Statistieken when the bridge reports its page', async () => {
+    const base = global.fetch as unknown as (url: RequestInfo | URL) => Promise<Response>;
+    global.fetch = vi.fn((url: RequestInfo | URL) => url.toString().includes('/api/venue-bridge/status')
+      ? Promise.resolve(jsonResponse({connected: true, pageUrl: 'http://10.12.0.20:3340', devices: {}}))
+      : base(url)) as unknown as typeof fetch;
+    renderApp('/');
+    expect((await screen.findAllByRole('link', {name: 'Seizoen'}))[0]).toHaveAttribute('href', '/seizoen');
+    const link = (await screen.findAllByRole('link', {name: 'Statistieken (venue-bridge)'}))[0];
+    expect(link).toHaveAttribute('href', 'http://10.12.0.20:3340/statistieken');
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(screen.queryByRole('link', {name: 'Analyse'})).not.toBeInTheDocument();
+  });
+
   it('operates vMix from LIVE', async () => {
     renderApp('/vmix');
     expect(screen.getByRole('link', {name: 'vMix'})).toHaveAttribute('href', '/vmix');

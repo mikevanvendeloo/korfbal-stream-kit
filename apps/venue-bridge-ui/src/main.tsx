@@ -1,7 +1,8 @@
 import {StrictMode} from 'react';
 import {createRoot} from 'react-dom/client';
 import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
-import StatusPage from './StatusPage';
+import {BrowserRouter} from 'react-router-dom';
+import App from './App';
 import './styles.css';
 
 // Dark mode follows the device, as the kit does before anyone chooses
@@ -15,7 +16,7 @@ const queryClient = new QueryClient();
 createRoot(document.getElementById('root') as HTMLElement).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <StatusPage/>
+      <BrowserRouter><App/></BrowserRouter>
     </QueryClientProvider>
   </StrictMode>,
 );

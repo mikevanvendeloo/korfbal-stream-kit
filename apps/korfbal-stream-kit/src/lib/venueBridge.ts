@@ -21,3 +21,13 @@ export async function fetchVenueBridgeStatus(): Promise<VenueBridgeStatus> {
   if (!res.ok) throw new Error(await extractError(res));
   return res.json();
 }
+
+/** The bridge's own Statistieken screen, from the page address the bridge reports; null when it reports none (or not http/https). */
+export function bridgeStatisticsUrl(pageUrl: string | null | undefined): string | null {
+  if (!pageUrl || !/^https?:\/\//i.test(pageUrl)) return null;
+  try {
+    return new URL('statistieken', pageUrl.endsWith('/') ? pageUrl : `${pageUrl}/`).toString();
+  } catch {
+    return null;
+  }
+}

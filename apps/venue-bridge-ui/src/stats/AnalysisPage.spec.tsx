@@ -1,12 +1,12 @@
 import {describe, expect, it} from 'vitest';
 import {fireEvent, screen, within} from '@testing-library/react';
 import AnalysisPage, {matchTime} from './AnalysisPage';
-import {jsonResponse, mockApi, renderPage} from '../test/organizations';
-import type {AttackFigures, MatchAnalysis, TurnoverKinds} from '../lib/statsApi';
+import {jsonResponse, mockApi, renderPage} from '../test-utils';
+import type {AttackFigures, MatchAnalysis, TurnoverKinds} from './statsApi';
 
-const BRIDGE_UP = {bridge: {ok: true, ms: 3}, team: null, host: '10.12.0.63', network: {ok: true, ms: 4}, database: {ok: true, ms: 9}, page: {ok: true, ms: 40}};
-const api = (handler: (path: string) => unknown, status: unknown = BRIDGE_UP) =>
-  mockApi((call) => (call.path === '/api/stats/status' ? status : handler(call.path)));
+const CONNECTION = {team: {value: '2'}, host: '10.12.0.63', network: {ok: true, ms: 4}, database: {ok: true, ms: 9}, page: {ok: true, ms: 40}};
+const api = (handler: (path: string) => unknown) =>
+  mockApi((call) => (call.path.startsWith('/bridge/stats/status') ? CONNECTION : call.path === '/bridge/status' ? {statsTeam: {value: '2', from: 'production'}} : handler(call.path)));
 
 const fig = (attacks: number, withGoal: number): AttackFigures => ({
   attacks, withGoal, goalPct: attacks ? Math.round((withGoal / attacks) * 1000) / 10 : null, attempts: attacks * 2, attemptsPerAttack: attacks ? 2 : null,
@@ -51,7 +51,7 @@ describe('matchTime', () => {
 
 describe('AnalysisPage', () => {
   it('shows the four cards: score, runs and droughts, per vak, duels, shots and turnovers', async () => {
-    api((path) => (path === '/api/stats/analysis' ? ANALYSIS : {}));
+    api((path) => (path === '/bridge/stats/analysis' ? ANALYSIS : {}));
     renderPage(<AnalysisPage/>);
     const progression = await screen.findByRole('region', {name: 'Verloop'});
     expect(within(progression).getByText(/27 – 14/)).toBeTruthy();
@@ -74,7 +74,7 @@ describe('AnalysisPage', () => {
   });
 
   it('switches a card to one half', async () => {
-    api((path) => (path === '/api/stats/analysis' ? ANALYSIS : {}));
+    api((path) => (path === '/bridge/stats/analysis' ? ANALYSIS : {}));
     renderPage(<AnalysisPage/>);
     const duels = await screen.findByRole('region', {name: 'Duels'});
     fireEvent.click(within(duels).getByRole('button', {name: '1e helft'}));
@@ -86,22 +86,15 @@ describe('AnalysisPage', () => {
   });
 
   it('shows the second half switch disabled during the first half', async () => {
-    api((path) => (path === '/api/stats/analysis' ? {...ANALYSIS, clock: {lastActionAt: 900, half: 1, halftimeAt: null}} : {}));
+    api((path) => (path === '/bridge/stats/analysis' ? {...ANALYSIS, clock: {lastActionAt: 900, half: 1, halftimeAt: null}} : {}));
     renderPage(<AnalysisPage/>);
     const vakken = await screen.findByRole('region', {name: 'Per vak'});
     expect((within(vakken).getByRole('button', {name: '2e helft'}) as HTMLButtonElement).disabled).toBe(true);
   });
 
   it('shows the bridge\'s message when the analysis needs the database', async () => {
-    api((path) => (path === '/api/stats/analysis' ? jsonResponse({error: 'De analyse heeft het statistiekenbestand nodig'}, 503) : {}));
+    api((path) => (path === '/bridge/stats/analysis' ? jsonResponse({error: 'De analyse heeft het statistiekenbestand nodig'}, 503) : {}));
     renderPage(<AnalysisPage/>);
     expect((await screen.findByRole('alert')).textContent).toBe('De analyse heeft het statistiekenbestand nodig');
-  });
-
-  it('shows "De venue-bridge is offline" instead of the cards', async () => {
-    api(() => jsonResponse({error: 'De venue-bridge is offline', code: 'VENUE_BRIDGE_OFFLINE'}, 503), {bridge: {ok: false, ms: null}});
-    renderPage(<AnalysisPage/>);
-    expect((await screen.findByRole('alert')).textContent).toBe('De venue-bridge is offline');
-    expect(screen.queryByRole('region', {name: 'Verloop'})).toBeNull();
   });
 });

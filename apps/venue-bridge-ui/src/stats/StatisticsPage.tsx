@@ -1,10 +1,9 @@
 import {useState} from 'react';
 import {useQuery} from '@tanstack/react-query';
-import {formatTime} from '../lib/time';
-import StatsConnectionStatus from '../components/StatsConnectionStatus';
-import SeasonStats from '../components/SeasonStats';
-import {useStatsConnection} from '../hooks/useStatsConnection';
-import {fetchLiveStats, fetchMatchPlayers, fetchStatsMatches, fetchTeamStats, fetchTopScorers, type PercentageRow, type StatsDatabaseState, type TeamStatsRow, type TopScorerRow, type PlayerStats, type StatsTeam} from '../lib/statsApi';
+import {formatTime} from './format';
+import StatsHeader from './StatsHeader';
+import {teamText, useActiveTeam, useStatsTeam} from './useStatsTeam';
+import {fetchLiveStats, fetchMatchPlayers, fetchStatsMatches, fetchTeamStats, fetchTopScorers, type PercentageRow, type StatsDatabaseState, type TeamStatsRow, type TopScorerRow, type PlayerStats, type StatsTeam} from './statsApi';
 
 const POLL_MS = 5000;
 const HEAD = ['Speler', 'Afstand', 'Door', 'Kort', 'Vrije bal', 'Straf', 'Totaal', 'Rebound', 'Aangeef'];
@@ -16,9 +15,6 @@ export const sourceLabel = (source: 'share' | 'copy' | 'page', readAt: string, d
   source === 'share' ? 'Bron: share'
     : source === 'page' ? `Bron: live pagina (database ${database === 'disabled' ? 'uit' : 'niet bereikbaar'})`
       : `Bron: lokale kopie van ${formatTime(readAt)}`;
-/** The team folder of the database: from the active production, or the default 1. */
-export const teamLabel = (team: {value: string; from: 'production' | 'default'}) =>
-  `Team ${team.value} (${team.from === 'production' ? 'actieve productie' : 'standaard'})`;
 const pct = (v: number | null) => (v === null ? '' : `${String(v).replace('.', ',')}%`);
 
 function statCells(p: PlayerStats) {
@@ -117,7 +113,8 @@ function SourceLine({row}: {row: {source: 'share' | 'copy' | 'page'; readAt: str
 
 /** The two teams side by side: goal %, rebound %, strafworp %, vrije bal %, afstand, kort, doorloop, man/vrouw, attacks. */
 function TeamsTab() {
-  const {data, error, isLoading} = useQuery({queryKey: ['stats', 'team-stats'], queryFn: fetchTeamStats, refetchInterval: POLL_MS});
+  const {override} = useStatsTeam();
+  const {data, error, isLoading} = useQuery({queryKey: ['stats', 'team-stats', override], queryFn: () => fetchTeamStats(override), refetchInterval: POLL_MS});
   if (isLoading) return <p className="p-4 text-gray-600 dark:text-gray-300">Laden...</p>;
   if (error && !data) return <p role="alert" className="p-4 text-red-700 dark:text-red-300">Geen statistieken beschikbaar: {(error as Error).message}</p>;
   const home = data?.find((r) => r.team === 'home');
@@ -180,7 +177,8 @@ function ScorerList({rows, name, accent}: {rows: TopScorerRow[]; name: string; a
 
 /** The top scorers of both teams side by side, most goals first. */
 function TopScorersTab() {
-  const {data, error, isLoading} = useQuery({queryKey: ['stats', 'top-scorers'], queryFn: fetchTopScorers, refetchInterval: POLL_MS});
+  const {override} = useStatsTeam();
+  const {data, error, isLoading} = useQuery({queryKey: ['stats', 'top-scorers', override], queryFn: () => fetchTopScorers(override), refetchInterval: POLL_MS});
   if (isLoading) return <p className="p-4 text-gray-600 dark:text-gray-300">Laden...</p>;
   if (error && !data) return <p role="alert" className="p-4 text-red-700 dark:text-red-300">Geen statistieken beschikbaar: {(error as Error).message}</p>;
   if (!data) return null;
@@ -199,8 +197,10 @@ function TopScorersTab() {
 
 function MatchTab() {
   const [table, setTable] = useState('');
-  const matches = useQuery({queryKey: ['stats', 'matches'], queryFn: fetchStatsMatches});
-  const players = useQuery({queryKey: ['stats', 'match-players', table], queryFn: () => fetchMatchPlayers(table), enabled: !!table});
+  const {override} = useStatsTeam();
+  const active = useActiveTeam();
+  const matches = useQuery({queryKey: ['stats', 'matches', override], queryFn: () => fetchStatsMatches(override)});
+  const players = useQuery({queryKey: ['stats', 'match-players', table, override], queryFn: () => fetchMatchPlayers(table, override), enabled: !!table});
   return (
     <div className="min-w-0">
       <label className="block text-sm font-medium mb-1" htmlFor="stats-match">Wedstrijd</label>
@@ -211,7 +211,7 @@ function MatchTab() {
       </select>
       {matches.error && <p role="alert" className="mt-2 text-red-700 dark:text-red-300">Geen statistieken beschikbaar: {(matches.error as Error).message}</p>}
       {players.error && <p role="alert" className="mt-2 text-red-700 dark:text-red-300">{(players.error as Error).message}</p>}
-      {players.data && <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">{sourceLabel(players.data.source, players.data.readAt, players.data.database)}{players.data.team && <> · {teamLabel(players.data.team)}</>}</p>}
+      {players.data && <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">{sourceLabel(players.data.source, players.data.readAt, players.data.database)}{players.data.team && <> · {teamText(players.data.team.value, active)}</>}</p>}
       {players.data && (['home', 'away'] as const).map((side) => {
         const rows = players.data.players.filter((p) => p.team === side);
         const name = side === 'home' ? players.data.teams.own : players.data.teams.opponent;
@@ -234,28 +234,18 @@ function MatchTab() {
 }
 
 export default function StatisticsPage() {
-  const [tab, setTab] = useState<'live' | 'teams' | 'scorers' | 'match' | 'season'>('live');
-  const connection = useStatsConnection(true);
-  // The bridge is its own app: when it is offline the live tabs have nothing to show (the season tab does)
-  const bridgeOffline = connection.data?.bridge.ok === false;
+  const [tab, setTab] = useState<'live' | 'teams' | 'scorers' | 'match'>('live');
   const tabClass = (active: boolean) => `px-3 py-2 whitespace-nowrap border-b-2 ${active ? 'border-red-600 font-semibold' : 'border-transparent text-gray-600 dark:text-gray-300'}`;
   return (
-    <div className="container py-4 min-w-0">
-      <h1 className="text-xl font-semibold mb-3">Statistieken</h1>
-      <div className="mb-4">
-        <StatsConnectionStatus auto/>
-      </div>
+    <div className="min-w-0">
+      <StatsHeader title="Statistieken"/>
       <div role="tablist" className="flex gap-2 mb-4 overflow-x-auto border-b border-gray-200 dark:border-gray-800">
         <button type="button" role="tab" aria-selected={tab === 'live'} className={tabClass(tab === 'live')} onClick={() => setTab('live')}>Live</button>
         <button type="button" role="tab" aria-selected={tab === 'teams'} className={tabClass(tab === 'teams')} onClick={() => setTab('teams')}>Teamstatistieken</button>
         <button type="button" role="tab" aria-selected={tab === 'scorers'} className={tabClass(tab === 'scorers')} onClick={() => setTab('scorers')}>Topscorers</button>
         <button type="button" role="tab" aria-selected={tab === 'match'} className={tabClass(tab === 'match')} onClick={() => setTab('match')}>Wedstrijd uit database</button>
-        <button type="button" role="tab" aria-selected={tab === 'season'} className={tabClass(tab === 'season')} onClick={() => setTab('season')}>Seizoen</button>
       </div>
-      {/* The season comes from the matches the API keeps: also without the bridge */}
-      {tab === 'season' ? <SeasonStats/>
-        : bridgeOffline ? <p role="alert" className="p-4 rounded-md border border-red-200 bg-red-50 text-red-700 dark:bg-red-900/30 dark:border-red-800 dark:text-red-300">De venue-bridge is offline</p>
-        : tab === 'live' ? <LiveTab/> : tab === 'teams' ? <TeamsTab/> : tab === 'scorers' ? <TopScorersTab/> : <MatchTab/>}
+      {tab === 'live' ? <LiveTab/> : tab === 'teams' ? <TeamsTab/> : tab === 'scorers' ? <TopScorersTab/> : <MatchTab/>}
     </div>
   );
 }

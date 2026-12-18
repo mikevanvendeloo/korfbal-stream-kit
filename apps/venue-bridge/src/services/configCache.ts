@@ -9,8 +9,6 @@ import {logger} from '../logger';
 const CacheFileSchema = z.object({
   config: VenueConfigSchema,
   receivedAt: z.string().datetime(),
-  /** The statistics team the API asked for last; the fallback API uses it */
-  statsTeam: z.string().regex(/^\d{1,2}$/).optional(),
 });
 
 export type ConfigSource = 'api' | 'cache';
@@ -31,7 +29,6 @@ export class ConfigCache extends EventEmitter {
   private current: VenueConfig | null = null;
   private receivedAt: string | null = null;
   private source: ConfigSource | null = null;
-  private team: string | undefined;
   private writing: Promise<void> = Promise.resolve();
 
   constructor(private readonly file: string) {
@@ -42,8 +39,9 @@ export class ConfigCache extends EventEmitter {
     return this.current;
   }
 
+  /** The statistics team: the active production's (sent by the API in the configuration, so also after a restart), else 1 */
   get statsTeam(): string {
-    return this.team ?? '1';
+    return this.current?.statsTeam ?? '1';
   }
 
   get state(): ConfigState {
@@ -61,7 +59,6 @@ export class ConfigCache extends EventEmitter {
     }
     try {
       const parsed = CacheFileSchema.parse(JSON.parse(raw));
-      this.team = parsed.statsTeam;
       this.set(parsed.config, 'cache', parsed.receivedAt);
       return true;
     } catch (err) {
@@ -85,13 +82,6 @@ export class ConfigCache extends EventEmitter {
     return {ok: true};
   }
 
-  /** Remembers the team the API asked for, for the fallback API. */
-  rememberTeam(team: string): void {
-    if (team === this.team || !/^\d{1,2}$/.test(team)) return;
-    this.team = team;
-    if (this.current) void this.write();
-  }
-
   /** Resolves when the running cache write is done (tests). */
   flush(): Promise<void> {
     return this.writing;
@@ -111,7 +101,7 @@ export class ConfigCache extends EventEmitter {
       const tmp = `${this.file}.${process.pid}.tmp`;
       try {
         await fs.promises.mkdir(path.dirname(this.file), {recursive: true});
-        const body = JSON.stringify({config: this.current, receivedAt: this.receivedAt, statsTeam: this.team});
+        const body = JSON.stringify({config: this.current, receivedAt: this.receivedAt});
         await fs.promises.writeFile(tmp, body, {mode: 0o600});
         await fs.promises.chmod(tmp, 0o600);
         await fs.promises.rename(tmp, this.file);

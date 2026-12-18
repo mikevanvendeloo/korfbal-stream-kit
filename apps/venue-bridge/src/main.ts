@@ -4,7 +4,7 @@ import {ApiConnection} from './services/apiConnection';
 import {ConfigCache} from './services/configCache';
 import {DeviceReaders} from './services/deviceReaders';
 import {installMdbReader} from './services/mdbReader';
-import {handleStatsRequest, teamOfPath} from './services/statsHandler';
+import {handleStatsRequest} from './services/statsHandler';
 import {VmixClient} from './services/vmixClient';
 import {loadStartSettings, StartSettingsError, type StartSettings} from './startSettings';
 
@@ -31,11 +31,7 @@ const vmix = new VmixClient(() => cache.config?.vmix);
 
 const connection: ApiConnection = new ApiConnection(settings, version, {
   applyConfig: (raw) => cache.apply(raw),
-  statsRequest: (path) => {
-    const team = teamOfPath(path);
-    if (team) cache.rememberTeam(team);
-    return handleStatsRequest(path);
-  },
+  statsRequest: (path) => handleStatsRequest(path),
   vmixCall: (request) => vmix.call(request),
   vmixInputs: (request) => vmix.inputs(request),
   onConnected: () => readers.resendAll(),

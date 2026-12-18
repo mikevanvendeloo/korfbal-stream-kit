@@ -106,7 +106,7 @@ Wat de bridge van de statistiek-pc leest. Alle velden zijn optioneel:
 - **Database gebruiken**: uit betekent dat alleen de statistiekenpagina wordt gebruikt.
 - **Lokale kopie van de database bewaren**: de bridge bewaart een kopie voor als de share even wegvalt.
 
-Sla op met **Statistieken opslaan**. Is een waarde niet toegestaan (bijvoorbeeld een databasepad met `..`), dan staat de melding van de API erboven en blijven de oude instellingen gelden. Met **Verbinding testen** zie je of de bridge online is en wat hij van de pc bereikt. Het resultaat zie je in LIVE bij **Statistieken**.
+Sla op met **Statistieken opslaan**. Is een waarde niet toegestaan (bijvoorbeeld een databasepad met `..`), dan staat de melding van de API erboven en blijven de oude instellingen gelden. Met **Verbinding testen** zie je of de bridge online is en wat hij van de pc bereikt. Het resultaat zie je op de pagina **Statistieken** van de venue-bridge.
 
 ### vMix-pc's
 

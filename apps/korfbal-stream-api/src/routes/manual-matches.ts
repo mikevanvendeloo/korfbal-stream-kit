@@ -4,6 +4,8 @@ import {z} from 'zod';
 import {ensureSeasonForDate, resolveSeasonId} from '../services/season';
 import {parseInstant} from '../utils/time';
 import {shiftProductionTimesForMatchDateChange} from '../services/matchChange';
+import {clearStatsTeamCache} from '../services/stats/statsTeam';
+import {scheduleVenueConfigPush} from '../services/venueConfig';
 
 export const manualMatchesRouter: Router = Router();
 
@@ -71,6 +73,9 @@ manualMatchesRouter.put('/:id', async (req, res, next) => {
       return updated;
     });
     if (!updatedMatch) return res.status(404).json({ error: 'Not found' });
+    // Teams of the active production's match may have changed: the bridge gets the team again
+    clearStatsTeamCache();
+    scheduleVenueConfigPush();
     return res.json(updatedMatch);
   } catch (err) {
     return next(err);

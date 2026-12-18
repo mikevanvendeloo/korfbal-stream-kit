@@ -32,6 +32,8 @@ describe('VenueReadingSchema', () => {
 describe('VenueConfigSchema', () => {
   it('accepts a configuration and fills the vMix defaults', () => {
     expect(VenueConfigSchema.safeParse(config).success).toBe(true);
+    expect(VenueConfigSchema.safeParse({...config, statsTeam: '2'}).success).toBe(true);
+    for (const statsTeam of ['', 'x', '../1', '123', '1/2']) expect(VenueConfigSchema.safeParse({...config, statsTeam}).success, statsTeam).toBe(false);
     expect(ConfigApplyRequestSchema.safeParse({config}).success).toBe(true);
   });
   it('refuses a path with ../ and an absolute database path', () => {
