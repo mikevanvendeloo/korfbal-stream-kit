@@ -15,6 +15,7 @@ import {
   getSponsorRowsTypes,
   getSetting,
   getSponsorSlidesTypes,
+  getSponsorSlidesDisabledImageIds,
   SPONSOR_CAROUSEL_EXTRA_KEY,
 } from '../services/appSettings';
 import {resolveVmixInstance} from '../services/vmixInstances';
@@ -415,10 +416,11 @@ vmixRouter.get('/sponsor-slides', async (req, res, next) => {
     // Ensure uniqueness of filenames (defensive)
     const uniqueSponsorLogos = Array.from(new Set(sponsorLogos));
 
-    // Load player images (subjects)
-    const playersRaw = await (prisma as any).playerImage.findMany({ orderBy: { id: 'asc' } });
+    // Load player images (subjects): only those this organization has switched on
+    const disabledImageIds = await getSponsorSlidesDisabledImageIds();
+    const playersRaw = await prisma.playerImage.findMany({ where: { id: { notIn: disabledImageIds } }, orderBy: { id: 'asc' } });
     if (!playersRaw || playersRaw.length === 0) {
-      return res.status(400).json({ error: 'No player images found. Upload player images first.' });
+      return res.status(400).json({ error: 'No enabled player images found. Upload or switch on player images first.' });
     }
     // Shuffle players
     const players = shuffle([...playersRaw], rnd);

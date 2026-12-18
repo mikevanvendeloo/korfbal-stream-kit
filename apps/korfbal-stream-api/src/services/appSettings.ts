@@ -105,6 +105,18 @@ export async function setSponsorSlidesTypes(types: string[]): Promise<void> {
   await setSetting(SPONSOR_SLIDES_TYPES_KEY, types);
 }
 
+/** Player images (a global table) that this organization leaves out of the sponsor slides; a new upload is on. */
+export const SPONSOR_SLIDES_DISABLED_IMAGES_KEY = 'sponsorSlidesDisabledImageIds';
+
+export async function getSponsorSlidesDisabledImageIds(): Promise<number[]> {
+  const val = await getSetting<number[]>(SPONSOR_SLIDES_DISABLED_IMAGES_KEY);
+  return Array.isArray(val) ? val.filter((id) => Number.isInteger(id)) : [];
+}
+
+export async function setSponsorSlidesDisabledImageIds(ids: number[]): Promise<void> {
+  await setSetting(SPONSOR_SLIDES_DISABLED_IMAGES_KEY, [...new Set(ids)].sort((a, b) => a - b));
+}
+
 export const MATCH_STATS_KEY = 'matchStats';
 /** Stored by older versions (the statistics bridge's token): ignored, and left out of the settings backup. */
 export const MATCH_STATS_BRIDGE_TOKEN_KEY = 'matchStatsBridgeToken';

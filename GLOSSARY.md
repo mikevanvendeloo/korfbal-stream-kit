@@ -129,7 +129,7 @@ A single name source within a TitleDefinition. The SourceType determines resolut
 The name of an input in the vMix software project (e.g. "Sponsor Ticker", "Intro Sting"). When a ProductionEvent has a `vMixInputName` set and that input goes live, vMix calls `/api/vmix/sync/activate-event?inputName=<name>` to automatically advance the show to that event.
 
 **Sponsor Feed**
-A vMix HTTP data source endpoint that returns sponsor data formatted for a specific graphic context: ticker (`/sponsor-names`), carousel (`/sponsor-carrousel`), logo grid (`/sponsor-rows`), or slides (`/sponsor-slides`). Each feed filters sponsors by a configurable set of sponsor tiers.
+A vMix HTTP data source endpoint that returns sponsor data formatted for a specific graphic context: ticker (`/sponsor-names`), carousel (`/sponsor-carrousel`), logo grid (`/sponsor-rows`), or slides (`/sponsor-slides`). Each feed filters sponsors by a configurable set of sponsor tiers. The slides feed gives one slide per player image that the organization has switched on (images are global, the on/off choice is per organization).
 
 **Sponsor Tier**
 The classification of a sponsor: `premium`, `goud`, `zilver`, `brons`, or `event`. Determines sort order in feeds (premium first) and which sponsors appear in which feed contexts (configured via Settings).

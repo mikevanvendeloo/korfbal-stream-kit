@@ -6,6 +6,10 @@ import { prisma } from '../services/prisma';
 import { logger } from '../utils/logger';
 import { getAssetsRoot } from '../services/config';
 import { resolveSeasonId } from '../services/season';
+import { getSponsorSlidesDisabledImageIds, setSponsorSlidesDisabledImageIds } from '../services/appSettings';
+import { PlayerImageEnabledSchema } from '../schemas/sponsor';
+import { getOrganizationId } from '../services/organizationContext';
+import { sendApiError } from '../services/apiErrorCodes';
 
 export const playersRouter: Router = Router();
 
@@ -47,13 +51,40 @@ const storage = multer.diskStorage({
 });
 const upload = multer({ storage });
 
-// List player images
+// List player images; `enabled` says whether the own organization's sponsor slides use it.
+// A global route: without an organization every image counts as on.
 playersRouter.get('/images', async (_req, res, next) => {
   try {
-    const items = await (prisma as any).playerImage.findMany({ orderBy: { id: 'asc' } });
+    const [rows, disabled] = await Promise.all([
+      prisma.playerImage.findMany({ orderBy: { id: 'asc' } }),
+      getOrganizationId() === undefined ? Promise.resolve([]) : getSponsorSlidesDisabledImageIds(),
+    ]);
+    const disabledSet = new Set(disabled);
+    const items = rows.map((row) => ({ ...row, enabled: !disabledSet.has(row.id) }));
     return res.json({ items });
   } catch (err) {
     logger.error('GET /players/images failed', err as any);
+    return next(err);
+  }
+});
+
+// Switch a player image on or off for the own organization's sponsor slides (the image itself is global)
+playersRouter.put('/images/:id/enabled', async (req, res, next) => {
+  try {
+    if (getOrganizationId() === undefined) return sendApiError(res, 'ORGANIZATION_REQUIRED');
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) return res.status(400).json({ error: 'invalid id' });
+    const parsed = PlayerImageEnabledSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ error: 'enabled must be true or false' });
+    const existing = await prisma.playerImage.findUnique({ where: { id } });
+    if (!existing) return res.status(404).json({ error: 'Not found' });
+
+    const disabled = await getSponsorSlidesDisabledImageIds();
+    const others = disabled.filter((d) => d !== id);
+    await setSponsorSlidesDisabledImageIds(parsed.data.enabled ? others : [...others, id]);
+    return res.json({ ...existing, enabled: parsed.data.enabled });
+  } catch (err) {
+    logger.error('PUT /players/images/:id/enabled failed', err as any);
     return next(err);
   }
 });
@@ -79,7 +110,7 @@ playersRouter.post('/images', upload.single('file'), async (req, res, next) => {
 
     const relPath = path.join('players', path.basename(req.file.filename));
     const created = await (prisma as any).playerImage.create({ data: { subject, filename: relPath } });
-    return res.status(201).json(created);
+    return res.status(201).json({ ...created, enabled: true });
   } catch (err) {
     logger.error('POST /players/images failed', err as any);
     return next(err);

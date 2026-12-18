@@ -299,6 +299,7 @@ const ROUTES: Record<string, Probe> = {
   'PUT /api/organizations/:id': GLOBAL,
   'PUT /api/persons/:id': {write: (a) => `/api/persons/${a.personId}`, body: () => NAME},
   'PUT /api/players/:id': GLOBAL,
+  'PUT /api/players/images/:id/enabled': OWN,
   'PUT /api/production/:id': {write: (a) => `/api/production/${a.productionId}`, body: () => ({liveTime: new Date().toISOString()})},
   'PUT /api/production/:id/interviews': {write: (a) => `/api/production/${a.productionId}/interviews`, body: () => ({home: {players: [], coach: []}, away: {players: [], coach: []}})},
   'PUT /api/production/:id/person-positions': {write: (a) => `/api/production/${a.productionId}/person-positions`, body: (a) => ({personId: a.personId, positionIds: []})},

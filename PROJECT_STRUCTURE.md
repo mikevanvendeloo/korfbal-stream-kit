@@ -258,7 +258,8 @@ No login (internal LAN tool), but every `/api` request needs an organization: `X
 
 | Method | Path | Description |
 |--------|------|-------------|
-| GET | /api/players/images | List player images |
+| GET | /api/players/images | List player images (with `enabled` for the own organization's sponsor slides) |
+| PUT | /api/players/images/:id/enabled | Switch a player image on/off for the own organization's sponsor slides |
 | POST | /api/players/images | Upload player image |
 | DELETE | /api/players/images/:id | Delete player image |
 | POST | /api/players | Create player |

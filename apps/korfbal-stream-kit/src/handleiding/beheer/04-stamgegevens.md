@@ -101,4 +101,6 @@ Met **Upload sponsors** lees je een Excel-bestand in, met kolommen als *Naam*, *
 
 Voor de pauzeschermen combineert vMix spelerfoto's met sponsorlogo's. Upload hier de foto's: geef een **Subject** (bijvoorbeeld de naam van de speler), kies het bestand en klik op **Upload**. Elke foto wordt een slide met drie sponsorlogo's. Met **Download JSON** zie je wat vMix krijgt.
 
-> Hiervoor zijn minstens 3 actieve sponsors met een logo nodig, en minstens één foto.
+Met de knop naast een foto zet je hem **aan** (groen vinkje) of **uit** (rood kruis). Alleen de foto's die aan staan komen in de slides; boven de lijst zie je hoeveel dat er zijn. Zo zet je bijvoorbeeld in december de kerstfoto's aan en de gewone foto's uit, en na de feestdagen weer andersom. Een nieuwe foto staat meteen aan. Aan of uit geldt alleen voor je eigen organisatie; de foto's zelf zijn van alle organisaties samen, dus verwijderen haalt een foto ook bij de anderen weg.
+
+> Hiervoor zijn minstens 3 actieve sponsors met een logo nodig, en minstens één foto die aan staat.

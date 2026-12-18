@@ -112,5 +112,5 @@ Welke **sponsortypes** in de ticker, carrousel en slides meedoen, stel je in bij
 - Bestonden je datasources al van voor de organisaties, zet er dan één keer de sleutel in ([zo doe je dat](/admin/handleiding/organisaties#eenmalig-na-de-update-sleutels-in-vmix)).
 - De adressen op deze pagina gebruiken het IP-adres van de server. Draait de app in Docker, zorg dan dat bij de installatie `HOST_IP` is ingesteld; anders staat er een intern adres dat vMix niet kan bereiken. Controleer ook de poort.
 - De sponsorbronnen husselen bij elke verversing. Voor **Sponsor Slides** kun je `?seed=1` achter het adres zetten voor een vaste volgorde.
-- **Sponsor Slides** geeft een fout zolang er minder dan 3 sponsors met logo of geen spelerfoto's zijn.
+- **Sponsor Slides** geeft alleen de spelerfoto's die aan staan (**Stamgegevens → Sponsor-slides**), en een fout zolang er minder dan 3 sponsors met logo of geen foto's aan zijn.
 - **Active Production Staff** kijkt naar de eerstvolgende wedstrijd en werkt niet meer zodra de wedstrijd begonnen is. Gebruik voor naamtitels **Active Production Titles**.

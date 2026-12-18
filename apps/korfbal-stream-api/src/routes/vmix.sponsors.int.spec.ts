@@ -90,6 +90,44 @@ describe.runIf(runDb)('vMix sponsor data sources: enabled and type (integration)
     expect(await feeds()).toEqual({names: eventOnly, carousel: eventOnly, rows: eventOnly, slides: eventOnly});
   });
 
+  it('gives only the switched-on player images in the sponsor slides, and lists which are on', async () => {
+    const images = await prisma.playerImage.findMany({where: {subject: {startsWith: marker}}, orderBy: {id: 'asc'}});
+    const off = images.slice(0, 4);
+    const setImage = (id: number, enabled: unknown) => request(app).put(`/api/players/images/${id}/enabled`).send({enabled});
+    const slideSubjects = async () => {
+      const res = await request(app).get('/api/vmix/sponsor-slides?seed=1');
+      expect(res.status).toBe(200);
+      return (res.body as Array<{subject: string}>).map((r) => r.subject).filter((s) => s.startsWith(marker)).sort();
+    };
+    try {
+      for (const image of off) {
+        const res = await setImage(image.id, false);
+        expect(res.status).toBe(200);
+        expect(res.body).toMatchObject({id: image.id, enabled: false});
+      }
+      expect(await slideSubjects()).toEqual(images.slice(4).map((i) => i.subject).sort());
+      const listed = (await request(app).get('/api/players/images')).body.items as Array<{id: number; enabled: boolean}>;
+      expect(listed.filter((i) => images.some((m) => m.id === i.id)).map((i) => i.enabled)).toEqual(images.map((_, i) => i >= 4));
+
+      // Switching off twice, or on what is on, changes nothing
+      expect((await setImage(off[0].id, false)).status).toBe(200);
+      expect((await setImage(images[5].id, true)).status).toBe(200);
+      expect(await slideSubjects()).toEqual(images.slice(4).map((i) => i.subject).sort());
+
+      for (const image of off) await setImage(image.id, true);
+      expect(await slideSubjects()).toEqual(images.map((i) => i.subject).sort());
+    } finally {
+      for (const image of off) await setImage(image.id, true);
+    }
+  });
+
+  it('refuses an invalid switch for a player image, and an unknown image', async () => {
+    const image = await prisma.playerImage.findFirstOrThrow({where: {subject: {startsWith: marker}}});
+    expect((await request(app).put(`/api/players/images/${image.id}/enabled`).send({enabled: 'ja'})).status).toBe(400);
+    expect((await request(app).put(`/api/players/images/${image.id}/enabled`).send({})).status).toBe(400);
+    expect((await request(app).put('/api/players/images/2147483000/enabled').send({enabled: false})).status).toBe(404);
+  });
+
   it('refuses an unknown sponsor type in the settings, so the feeds keep working', async () => {
     const res = await request(app).put('/api/settings/sponsor-config').send({namesTypes: ['onbekend'], rowsTypes: [], slidesTypes: []});
     expect(res.status).toBe(400);

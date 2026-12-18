@@ -272,6 +272,38 @@ describe.runIf(runDb)('relations of global models into tenant tables (integratio
   });
 });
 
+describe.runIf(runDb)('sponsor slide images switched on or off per organization (integration)', () => {
+  const OTHER = 'sec-slides';
+  let imageId: number;
+
+  beforeAll(async () => {
+    await ensureOrganization(prisma, OTHER, 'Sec Slides');
+    imageId = (await prisma.playerImage.create({data: {subject: 'SecSlides', filename: 'players/sec-slides.png'}})).id;
+  });
+
+  afterAll(async () => {
+    await request(app).put(`/api/players/images/${imageId}/enabled`).set('X-Organization', OTHER).send({enabled: true});
+    await prisma.playerImage.deleteMany({where: {id: imageId}});
+  });
+
+  const enabledIn = async (req: request.Test) =>
+    ((await req).body.items as Array<{id: number; enabled: boolean}>).find((i) => i.id === imageId)?.enabled;
+
+  it('switches an image off only for the organization that does it', async () => {
+    const res = await request(app).put(`/api/players/images/${imageId}/enabled`).set('X-Organization', OTHER).send({enabled: false});
+    expect(res.status).toBe(200);
+    expect(await enabledIn(request(app).get('/api/players/images').set('X-Organization', OTHER))).toBe(false);
+    expect(await enabledIn(request(app).get('/api/players/images'))).toBe(true);
+    expect(await enabledIn(withoutOrganization(request(app).get('/api/players/images')))).toBe(true);
+  });
+
+  it('refuses the switch without an organization (the image list itself is global)', async () => {
+    const res = await withoutOrganization(request(app).put(`/api/players/images/${imageId}/enabled`).send({enabled: false}));
+    expect(res.status).toBe(401);
+    expect(await enabledIn(request(app).get('/api/players/images'))).toBe(true);
+  });
+});
+
 describe.runIf(runDb)('foreign ids in request bodies (integration)', () => {
   let a: TenantScenario;
   let own: ProductionScenario;

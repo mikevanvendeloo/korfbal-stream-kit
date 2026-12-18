@@ -52,3 +52,6 @@ export function normalizeLogoFilename(input: string): string {
   return `${base.toLowerCase()}.png`;
 }
 
+
+/** PUT /api/players/images/:id/enabled: whether this organization's sponsor slides use the image. */
+export const PlayerImageEnabledSchema = z.object({ enabled: z.boolean() });

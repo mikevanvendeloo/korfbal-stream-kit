@@ -50,7 +50,8 @@ export type Sponsor = {
   createdAt: string;
 };
 
-export type PlayerImage = { id: number; subject: string; filename: string; createdAt: string };
+/** enabled: whether the own organization's sponsor slides use the image (images are shared by all organizations). */
+export type PlayerImage = { id: number; subject: string; filename: string; createdAt: string; enabled: boolean };
 
 export type SponsorRow = { subject: string; image1: string; image2: string; image3: string };
 
@@ -288,6 +289,17 @@ export async function uploadPlayerImage(subject: string | undefined, file: File)
   form.append('file', file, file.name);
   const res = await fetch(url.toString(), {method: 'POST', body: form as any});
   if (!res.ok) throw new Error(`Failed to upload player image: ${res.status}`);
+  return res.json();
+}
+
+export async function setPlayerImageEnabled(id: number, enabled: boolean): Promise<PlayerImage> {
+  const url = createUrl(`/api/players/images/${id}/enabled`);
+  const res = await fetch(url.toString(), {
+    method: 'PUT',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({enabled}),
+  });
+  if (!res.ok) throw new Error(`Failed to switch player image: ${res.status}`);
   return res.json();
 }
 
