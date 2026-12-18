@@ -22,6 +22,8 @@ Alleen wat de bridge nodig heeft om de API te bereiken, met omgevingsvariabelen.
 | `BRIDGE_NAME` | `venue-bridge` | Naam van de bridge, zichtbaar in de Kit |
 | `BRIDGE_PAGE_URL` | leeg | Adres van de pagina van deze bridge op het netwerk van de zaal; de Kit toont er een link naar |
 | `STATS_DIR` | leeg | Alleen-lezen map met de bestanden van de statistiek-pc: de gemounte share of een lokale map |
+| `STATS_SMB_SHARE` | leeg | De share van de statistiek-pc, die de bridge zelf over SMB 2.1 leest: `//10.12.5.8/F2` (eventueel met een map erachter). Gaat voor `STATS_DIR`. De bridge start ook als de pc uit staat en leest de share zodra de pc antwoordt |
+| `STATS_SMB_USERNAME` / `STATS_SMB_PASSWORD` / `STATS_SMB_DOMAIN` | `guest` / leeg / leeg | Inloggegevens voor de share, alleen als gast niet mag. Het wachtwoord wordt nooit gelogd |
 | `COPY_DIR` | `/data` | Waar de lokale kopie van de statistiekendatabase komt (schrijfbaar, uid 1000) |
 | `CONFIG_FILE` | `/data/venue-bridge.json` | Waar de ontvangen configuratie wordt bewaard |
 | `PORT` / `HOST` | `3340` / `0.0.0.0` | Waar de pagina en de reserve-API luisteren |
@@ -80,17 +82,17 @@ In de Kit bij **Beheer, Organisatie-instellingen, API-sleutels**, bijvoorbeeld *
 
 ### 2. Kies hoe de bridge bij de statistiek-pc komt (de variant)
 
-De bridge leest de statistieken in de container altijd uit de map **`/stats`** (`STATS_DIR`), en alleen-lezen. Welke map van de host of van het netwerk daar komt, bepaalt de variant in `distribution/variants/`:
+De bridge leest de statistieken alleen-lezen, uit de map **`/stats`** (`STATS_DIR`) of rechtstreeks van de share over SMB (`STATS_SMB_SHARE`, variant `cifs`). Welke bron het is, bepaalt de variant in `distribution/variants/`:
 
 | Variant | Wat er op `/stats` komt | Wanneer |
 |---|---|---|
 | `mac.yml` | De op de Mac gemounte share: `${STATS_SOURCE_DIR:-/Volumes/KL2627}`. Mount hem eerst met `distribution/scripts/mount-share-mac.sh` (`//GUEST@10.12.0.63/KL2627`) | Bridge op een Mac |
 | `windows-robocopy.yml` | Een lokale map: `${STATS_SOURCE_DIR:-C:/streamz/stats}`. `distribution/scripts/sync-stats.ps1` kopieert daar elke 5 seconden de gewijzigde bestanden van `\\10.12.0.63\KL2627` naartoe (`-Install`: start bij het inloggen) | Bridge op Windows: een share die hangt, hangt dan alleen robocopy |
-| `cifs.yml` | Het Docker-volume `stats-share`: Docker mount zelf de share `${STATS_CIFS_DEVICE:-//10.12.0.63/KL2627}` als gast (anders inloggegevens in `STATS_CIFS_OPTIONS`). Staat de pc uit, dan start de bridge niet. Docker onthoudt de opties van een eenmaal gemaakt volume: na een wijziging eerst `docker volume rm venue-bridge_stats-share` | Bridge op Linux (op Windows liever robocopy: gasttoegang staat daar meestal uit) |
+| `cifs.yml` | Geen mount: de bridge leest de share `STATS_SMB_SHARE` (bijv. `//10.12.5.8/F2`) zelf over SMB 2.1, als gast of met `STATS_SMB_USERNAME`/`STATS_SMB_PASSWORD`. De bridge start ook als de pc uit staat: tot de pc antwoordt, antwoordt hij uit de lokale kopie, daarna leest hij de share weer. (Het oude `STATS_CIFS_DEVICE` werkt nog; `STATS_CIFS_OPTIONS` niet meer.) | Elke bridge die de share direct kan bereiken |
 | `page-only.yml` | Niets (`STATS_DIR` leeg) | Alleen de statistiekenpagina op een http(s)-adres, geen database |
 | geen variant (alleen bij ontwikkelen) | `distribution/local-html`, met een opgeslagen pagina | Testen zonder statistiek-pc |
 
-In de prod-compose zonder variant is `/stats` leeg: dan werkt alleen een statistiekenpagina op een http(s)-adres. Een andere map geef je mee met `STATS_SOURCE_DIR` (mac, robocopy) of `STATS_CIFS_DEVICE` (cifs).
+In de prod-compose zonder variant is `/stats` leeg: dan werkt alleen een statistiekenpagina op een http(s)-adres. Een andere map geef je mee met `STATS_SOURCE_DIR` (mac, robocopy); de share met `STATS_SMB_SHARE` (cifs).
 
 Daarnaast komt `data/venue-bridge` (in productie naast de compose-bestanden in `distribution/`, bij ontwikkelen in de root van de repo) van de host op **`/data`**: daar bewaart de bridge de ontvangen configuratie en de lokale kopie van de database (`COPY_DIR`). Die map moet van uid 1000 zijn (`sudo chown -R 1000:1000 data/venue-bridge`; Docker Desktop regelt dat zelf).
 
@@ -190,7 +192,7 @@ De oude `statistics-bridge` (image `mvanvendeloo/statistics-bridge`, poort 3340,
 | `SHARE_HOST` | **Adres van de statistiek-pc** |
 | `KEEP_COPY` | **Lokale kopie van de database bewaren** |
 | `BRIDGE_TOKEN` en het **Statistics bridge URL** in de Kit | vervallen: de bridge verbindt zich zelf met een API-sleutel |
-| `STATS_DIR`, `COPY_DIR`, `PORT`, `LOG_LEVEL` | blijven omgevingsvariabelen |
+| `STATS_DIR`, `STATS_SMB_*`, `COPY_DIR`, `PORT`, `LOG_LEVEL` | blijven omgevingsvariabelen |
 
 Nieuw zijn `API_URL`, `API_KEY` en `BRIDGE_NAME`. Het adres van het scorebord en de schotklok en de vMix-pc's stonden al in de Kit en worden nu door de bridge gebruikt. De map `data/statistics-bridge` mag je hernoemen naar `data/venue-bridge`. De oude bridgeadres- en tokeninstellingen blijven in de database staan (voor terugdraaien) maar worden genegeerd. Terugdraaien kan met de vorige API en de oude statistics-bridge-image.
 
@@ -203,7 +205,7 @@ Nieuw zijn `API_URL`, `API_KEY` en `BRIDGE_NAME`. Het adres van het scorebord en
 | Verbonden, maar configuratie *Wacht op bevestiging* of *Geweigerd* | Bij *Geweigerd* staat de reden op de kaart in de Kit; verbeter de instelling en sla opnieuw op |
 | Scorebord, zaalklok of schotklok *Niet bereikbaar* | Adres bij Instellingen, Venue klopt niet, of het apparaat staat uit of zit niet op het netwerk van de bridge |
 | Apparaat *Niet ingesteld* | Vul het adres in bij Instellingen, Venue |
-| Statistieken: database niet beschikbaar | Controleer `STATS_DIR` (volume), het databasepad en of *Database gebruiken* aan staat; zonder database gebruikt hij de pagina |
+| Statistieken: database niet beschikbaar | Controleer `STATS_SMB_SHARE` of `STATS_DIR` (volume), het databasepad en of *Database gebruiken* aan staat; zonder database gebruikt hij de pagina |
 | Kit toont *Bron: lokale kopie van HH:MM* | Open de kaart **Statistieken** op de pagina van de bridge. *Statistiek-pc op het netwerk: Nee*: de pc staat uit, zit op een ander netwerk, of poort 445 is dicht (firewall). *Overgeslagen tot*: de share faalde net; de bridge probeert het vanzelf weer |
 | *Statistiekenmap: Niet gekoppeld* | De container is zonder variant gestart: start opnieuw met `mac`, `windows-robocopy` of `cifs` |
 | *Laatste fout: Het statistiekenbestand is niet gevonden* | Het **Pad van de database** klopt niet met de map op `/stats` (let op `{team}` en hoofdletters), of robocopy heeft het bestand nog niet gekopieerd |
@@ -233,9 +235,9 @@ Ook zonder debug staan `Statistics share not readable, trying the local copy` en
 
 ## Beveiliging
 
-- De bridge schrijft alleen naar `COPY_DIR` (kopie van de database) en `CONFIG_FILE` (rechten 600), nooit naar `STATS_DIR`.
+- De bridge schrijft alleen naar `COPY_DIR` (kopie van de database) en `CONFIG_FILE` (rechten 600), nooit naar `STATS_DIR` of de share (die opent hij alleen om te lezen).
 - De sleutel staat nergens in de logs, op de pagina of in `/bridge/status`; de reserve-API vergelijkt hem tijdveilig.
 - De pagina en `/bridge/status` hebben geen sleutel: zet de poort alleen open op het netwerk van de zaal.
-- Paden binnen `STATS_DIR`: geen `..`, geen absolute paden, alleen `.mdb`/`.accdb` (database) en `.html`/`.htm` (pagina), groottelimiet; het teamnummer is alleen cijfers.
+- Paden binnen `STATS_DIR` of de share: geen `..`, geen absolute paden, alleen `.mdb`/`.accdb` (database) en `.html`/`.htm` (pagina), groottelimiet; het teamnummer is alleen cijfers.
 - Een share die hangt kan de bridge niet blokkeren: één bewerking tegelijk, een tijdslimiet op elke toegang en eerst een poortcontrole van de pc.
 - De container draait als non-root (uid 1000), zonder shell.

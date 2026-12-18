@@ -29,7 +29,8 @@ export type BridgeStatus = {
     database: 'enabled' | 'disabled' | null;
     page: 'configured' | 'not set';
     shareHost: string | null;
-    folder: 'set' | 'not set';
+    /** smb: the bridge reads the share itself (STATS_SMB_SHARE); set: a mounted folder (STATS_DIR) */
+    folder: 'smb' | 'set' | 'not set';
     keepCopy: boolean | null;
     /** Only when the database is switched on */
     share?: DatabaseStatus;

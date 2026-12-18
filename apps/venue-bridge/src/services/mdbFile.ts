@@ -5,6 +5,7 @@ import {config} from '../config';
 import {logger} from '../logger';
 import {StatsError} from './statsErrors';
 import {shareHostOf, smbReachable, type Reach} from './smbReach';
+import {smbRead, smbStamp} from './smbShare';
 import {listMatchTables, normalizeActionRow, type ActionRow, type MatchTableName} from './matchActions';
 
 export const MAX_MDB_BYTES = 50 * 1024 * 1024;
@@ -68,10 +69,10 @@ export type Sourced<T> = {source: StatsSource; readAt: string; team: TeamChoice 
 
 const bad = (message: string) => new StatsError(400, message);
 
-/** STATS_DIR is not set: there is no share at all (a local copy can still answer). */
+/** Neither STATS_SMB_SHARE nor STATS_DIR is set: there is no share at all (a local copy can still answer). */
 class ShareNotConfiguredError extends StatsError {
   constructor() {
-    super(409, 'De statistiekenmap (STATS_DIR) is niet ingesteld op de bridge');
+    super(409, 'De statistiekenmap (STATS_SMB_SHARE of STATS_DIR) is niet ingesteld op de bridge');
   }
 }
 
@@ -107,9 +108,7 @@ function withDeadline<T>(work: (signal: AbortSignal) => Promise<T>, onSettled: (
  */
 export async function resolveStatsFile(root: string, relative: string, extensions: Set<string> = MDB_EXTENSIONS, maxBytes = MAX_MDB_BYTES): Promise<string> {
   if (!root) throw new ShareNotConfiguredError();
-  if (!relative || path.isAbsolute(relative) || relative.includes('\0') || /^[a-z]:/i.test(relative)) throw bad('Ongeldig pad naar het statistiekenbestand');
-  if (relative.split(/[\\/]+/).some((part) => part === '..')) throw bad('Ongeldig pad naar het statistiekenbestand');
-  if (!extensions.has(path.extname(relative).toLowerCase())) throw bad(`Alleen ${[...extensions].join(' of ')}-bestanden zijn toegestaan`);
+  checkRelativePath(relative, extensions);
   let realRoot: string;
   let real: string;
   try {
@@ -123,6 +122,13 @@ export async function resolveStatsFile(root: string, relative: string, extension
   if (!stat.isFile()) throw new StatsError(404, 'Het statistiekenbestand is niet gevonden');
   if (stat.size > maxBytes) throw bad('Het statistiekenbestand is te groot');
   return real;
+}
+
+/** The checks on the path itself, for a folder and for the SMB share: relative, no `..`, an allowed extension. */
+export function checkRelativePath(relative: string, extensions: Set<string> = MDB_EXTENSIONS): void {
+  if (!relative || path.isAbsolute(relative) || relative.startsWith('\\') || relative.includes('\0') || /^[a-z]:/i.test(relative)) throw bad('Ongeldig pad naar het statistiekenbestand');
+  if (relative.split(/[\\/]+/).some((part) => part === '..')) throw bad('Ongeldig pad naar het statistiekenbestand');
+  if (!extensions.has(path.extname(relative).toLowerCase())) throw bad(`Alleen ${[...extensions].join(' of ')}-bestanden zijn toegestaan`);
 }
 
 let shareDownUntil = 0;
@@ -224,15 +230,28 @@ async function onShare<T>(work: (signal: AbortSignal) => Promise<T>, host: strin
 
 /** One read of a file on the share (the page as a local .html, or the database), with a wall-clock deadline. */
 export function readSharedFile(relative: string, extensions: Set<string> = MDB_EXTENSIONS, maxBytes = MAX_MDB_BYTES, host: string | null = shareHostOf(config)): Promise<Buffer> {
-  return onShare(async (signal) => fs.promises.readFile(await resolveStatsFile(config.statsDir, relative, extensions, maxBytes), {signal}), host);
+  return onShare(async (signal) => {
+    if (config.smbShare) {
+      checkRelativePath(relative, extensions);
+      return smbRead(config.smbShare, config.smbLogin, relative, maxBytes, shareDeadlineMs);
+    }
+    return fs.promises.readFile(await resolveStatsFile(config.statsDir, relative, extensions, maxBytes), {signal});
+  }, host);
 }
 
 /** Modification time and size of the file on the share: a cheap check before reading it again. */
 export function sharedFileStamp(relative: string, host: string | null = shareHostOf(config)): Promise<string> {
   return onShare(async () => {
-    const stat = await fs.promises.stat(await resolveStatsFile(config.statsDir, relative));
+    let stat: {mtimeMs: number; size: number};
+    if (config.smbShare) {
+      checkRelativePath(relative);
+      stat = await smbStamp(config.smbShare, config.smbLogin, relative, shareDeadlineMs);
+      if (stat.size > MAX_MDB_BYTES) throw bad('Het statistiekenbestand is te groot');
+    } else {
+      stat = await fs.promises.stat(await resolveStatsFile(config.statsDir, relative));
+    }
     status.shareCheckedAt = new Date().toISOString();
-    status.fileModifiedAt = stat.mtime.toISOString();
+    status.fileModifiedAt = new Date(stat.mtimeMs).toISOString();
     status.fileBytes = stat.size;
     return `${stat.mtimeMs}:${stat.size}`;
   }, host);

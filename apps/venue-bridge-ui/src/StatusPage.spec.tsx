@@ -76,7 +76,12 @@ describe('StatusPage', () => {
 
   it('says the statistics folder is not mounted', async () => {
     show({...base, stats: {...base.stats, folder: 'not set'}});
-    expect(await screen.findByText('Niet gekoppeld (STATS_DIR)')).toBeInTheDocument();
+    expect(await screen.findByText('Niet gekoppeld (STATS_SMB_SHARE of STATS_DIR)')).toBeInTheDocument();
+  });
+
+  it('says the bridge reads the share itself over SMB', async () => {
+    show({...base, stats: {...base.stats, folder: 'smb'}});
+    expect(await screen.findByText('Via SMB (de bridge leest de share zelf)')).toBeInTheDocument();
   });
 
   it('tells when the bridge itself cannot be reached', async () => {

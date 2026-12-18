@@ -22,9 +22,10 @@ export function smbReachable(host: string, port = SMB_PORT, timeoutMs = CONNECT_
   });
 }
 
-/** The share host: the setting, else the host of an http(s) page URL. */
-export function shareHostOf(setting: {shareHost: string | null; pageUrl: string | null}): string | null {
+/** The share host: the setting, else the host of the SMB share (STATS_SMB_SHARE), else the host of an http(s) page URL. */
+export function shareHostOf(setting: {shareHost: string | null; pageUrl: string | null; smbShare?: {host: string} | null}): string | null {
   if (setting.shareHost) return setting.shareHost;
+  if (setting.smbShare) return setting.smbShare.host;
   if (setting.pageUrl && isHttpUrl(setting.pageUrl)) {
     try {
       return new URL(setting.pageUrl).hostname || null;

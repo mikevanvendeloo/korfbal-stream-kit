@@ -55,8 +55,8 @@ export function buildStatus(parts: BridgeStatusParts, now = Date.now()) {
       database: config ? (config.stats.mdbEnabled ? 'enabled' : 'disabled') : null,
       page: config?.stats.pageUrl ? 'configured' : 'not set',
       // Only a host name and whether a folder is mounted: no paths on the share
-      shareHost: config ? shareHostOf(config.stats) : null,
-      folder: bridgeConfig.statsDir ? 'set' : 'not set',
+      shareHost: config ? shareHostOf({...config.stats, smbShare: bridgeConfig.smbShare}) : null,
+      folder: bridgeConfig.smbShare ? 'smb' : bridgeConfig.statsDir ? 'set' : 'not set',
       keepCopy: config?.stats.keepCopy ?? null,
       ...(config?.stats.mdbEnabled ? {share: databaseStatus(now)} : {}),
     },

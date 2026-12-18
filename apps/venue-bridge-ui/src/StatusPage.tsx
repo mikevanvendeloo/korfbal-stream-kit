@@ -195,7 +195,8 @@ export default function StatusPage() {
           </KeyValueRow>
           {data.stats.database === 'enabled' && <>
             <KeyValueRow label="Statistiekenmap">
-              {data.stats.folder === 'set' ? 'Gekoppeld' : <StatusBadge tone="error">Niet gekoppeld (STATS_DIR)</StatusBadge>}
+              {data.stats.folder === 'smb' ? 'Via SMB (de bridge leest de share zelf)'
+                : data.stats.folder === 'set' ? 'Gekoppeld' : <StatusBadge tone="error">Niet gekoppeld (STATS_SMB_SHARE of STATS_DIR)</StatusBadge>}
             </KeyValueRow>
             {data.stats.shareHost && <KeyValueRow label="Statistiek-pc">{data.stats.shareHost}</KeyValueRow>}
             {data.stats.share && <DatabaseRows share={data.stats.share} keepCopy={data.stats.keepCopy} now={Date.now()}/>}

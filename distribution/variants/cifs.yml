@@ -1,18 +1,15 @@
-# CIFS: de container mount de share zelf als Docker-volume.
-# LET OP: bestaat de pc niet (uit, andere kamer), dan kan Docker het volume niet aanmaken en start de bridge
-# niet. Dat is hier juist bedoeld: alleen de bridge valt om, de rest van Streamz draait door.
-# Gebruikersnaam en wachtwoord: gast zonder wachtwoord; anders in een lokale, niet ingecheckte env-file.
+# CIFS/SMB: de bridge leest de share van de statistiek-pc zelf (SMB 2.1), zonder dat Docker iets mount.
+# De bridge start dus ook als de pc uit staat of (nog) niet op het netwerk is. Zolang de pc niet antwoordt, antwoordt
+# de bridge uit de lokale kopie (of zonder database uit de pagina), en zodra de pc er is, leest hij de share weer.
+#
+# In het env-bestand (streamz.local.env, localtest.local.env):
+#   STATS_SMB_SHARE=//10.12.5.8/F2        de share, eventueel met een map erachter (//pc/share/map)
+#   STATS_SMB_USERNAME / STATS_SMB_PASSWORD / STATS_SMB_DOMAIN   alleen als gast niet mag (standaard: guest, leeg)
+# Het pad naar de database (Instellingen > Venue > Statistieken) is relatief aan de share, bijv. WEDSTRIJDEN.mdb of
+# F{team}/WEDSTRIJDEN.mdb. Het oude STATS_CIFS_DEVICE werkt nog als STATS_SMB_SHARE leeg is; STATS_CIFS_OPTIONS niet meer.
 services:
   venue-bridge:
     environment:
-      STATS_DIR: /stats
-    volumes:
-      - stats-share:/stats:ro
-
-volumes:
-  stats-share:
-    driver: local
-    driver_opts:
-      type: cifs
-      device: ${STATS_CIFS_DEVICE:-//10.12.0.63/KL2627}
-      o: "${STATS_CIFS_OPTIONS:-username=guest,password=,vers=2.1,uid=1000,gid=1000,ro,file_mode=0444,dir_mode=0555,soft,echo_interval=5}"
+      STATS_SMB_SHARE: ${STATS_SMB_SHARE:-${STATS_CIFS_DEVICE:?Vul STATS_SMB_SHARE in het env-bestand in, bijv. //10.12.5.8/F2}}
+      # Geen map: de share komt over SMB
+      STATS_DIR: ""

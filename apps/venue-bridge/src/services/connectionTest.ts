@@ -1,4 +1,4 @@
-import {config} from '../config';
+import {config, shareConfigured} from '../config';
 import {getLiveStats} from './liveStats';
 import {sharedFileStamp, usesTeam, withTeam, type TeamChoice} from './mdbFile';
 import {shareHostOf, smbReachable} from './smbReach';
@@ -26,7 +26,7 @@ async function checkConnection(team: string): Promise<StatsConnection> {
   // With a known host the file is only tried when the PC answered; without a host the share's own guards apply
   const fileAllowed = host ? network?.ok === true : true;
   // One after the other: the share takes one operation at a time (a local .html page uses it too)
-  const database = mdbPath && config.statsDir && fileAllowed ? await timed(() => sharedFileStamp(mdbPath, host)) : null;
+  const database = mdbPath && shareConfigured() && fileAllowed ? await timed(() => sharedFileStamp(mdbPath, host)) : null;
   const page = config.pageUrl ? await timed(() => getLiveStats()) : null;
   return {team: teamChoice, host, network, database, page};
 }

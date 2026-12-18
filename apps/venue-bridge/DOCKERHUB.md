@@ -67,6 +67,8 @@ Vast in de container, alleen aanpassen als je weet waarom:
 | Variabele | Standaard | Betekenis |
 |---|---|---|
 | `STATS_DIR` | leeg | Alleen-lezen map met de bestanden van de statistiek-pc (`/stats` met een volume erop) |
+| `STATS_SMB_SHARE` | leeg | De share van de statistiek-pc, die de bridge zelf over SMB 2.1 leest: `//10.12.5.8/F2` (eventueel met een map erachter). Gaat voor `STATS_DIR`. De bridge start ook als de pc uit staat en leest de share zodra de pc antwoordt |
+| `STATS_SMB_USERNAME` / `STATS_SMB_PASSWORD` / `STATS_SMB_DOMAIN` | `guest` / leeg / leeg | Inloggegevens voor de share, alleen als gast niet mag. Het wachtwoord wordt nooit gelogd |
 | `COPY_DIR` | `/data` | Kopie van de statistiekendatabase (schrijfbaar, uid 1000) |
 | `CONFIG_FILE` | `/data/venue-bridge.json` | Opgeslagen configuratie |
 | `PORT` / `HOST` | `3340` / `0.0.0.0` | Waar de pagina en de reserve-API luisteren |
