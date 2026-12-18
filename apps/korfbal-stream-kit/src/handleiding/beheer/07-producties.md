@@ -40,7 +40,7 @@ Daarna kies je op het tabblad **Draaiboek** het draaiboek (zie [Het draaiboek](/
 
 ## Een productie activeren
 
-LIVE volgt altijd de **actieve** productie. Klik bij de juiste productie op **Activeren**. Er is altijd maar één actieve productie: de vorige wordt automatisch uitgezet.
+LIVE volgt altijd de **actieve** productie. Klik bij de juiste productie op **Activeren**: in het overzicht **Producties**, bovenaan de pagina van een productie, of op de kaart bij **Eerstvolgende producties** op de startpagina van Beheer. Er is altijd maar één actieve productie: de vorige wordt automatisch uitgezet. Is er al een andere productie actief, dan vraagt de knop bovenaan een productie en op de startpagina eerst om bevestiging.
 
 > Loopt er op dat moment een show in LIVE van een andere productie, dan wordt die gestopt. Activeer dus niet tijdens een uitzending.
 
@@ -71,7 +71,7 @@ Het overzicht toont meteen de nieuwe datum, tijd en ploegnamen. Ook over de wiss
 
 ## Binnen een productie
 
-Klik op de wedstrijd of op **Details**. Bovenaan staan de ploegen, de knop **Open in LIVE** en de tabbladen. **Open in LIVE** werkt alleen voor de actieve productie, want LIVE toont altijd die; bij een andere productie staat erbij dat je hem eerst moet activeren. De tabbladen:
+Klik op de wedstrijd of op **Details**. Bovenaan staan de ploegen, de knop **Open in LIVE** en de tabbladen. **Open in LIVE** werkt alleen voor de actieve productie, want LIVE toont altijd die; bij een andere productie staat daar de knop **Activeren**. De tabbladen:
 
 | Tabblad | Waarvoor |
 |---|---|

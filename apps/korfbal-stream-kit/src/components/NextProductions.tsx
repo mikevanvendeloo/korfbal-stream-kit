@@ -4,6 +4,7 @@ import {Production, useProductions} from '../hooks/useProductions';
 import {adminPaths} from '../lib/adminPaths';
 import {amsterdamDay, formatDate, formatTime, todayAmsterdam} from '../lib/time';
 import StaffingBadge from './StaffingBadge';
+import ActivateProductionButton from './ActivateProductionButton';
 
 type PlannedProduction = Production & { matchSchedule: NonNullable<Production['matchSchedule']> };
 
@@ -64,8 +65,9 @@ export default function NextProductions() {
                 <span className="truncate">{p.matchSchedule.homeTeamName} – {p.matchSchedule.awayTeamName}</span>
                 <MdChevronRight className="shrink-0 w-5 h-5" aria-hidden/>
               </Link>
-              <div className="mt-2">
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
                 <StaffingBadge productionId={p.id} staffing={p.staffing}/>
+                <ActivateProductionButton productionId={p.id} label={`${p.matchSchedule.homeTeamName} – ${p.matchSchedule.awayTeamName}`}/>
               </div>
             </li>
           ))}

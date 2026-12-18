@@ -3,6 +3,7 @@ import {MdArrowBack, MdLiveTv} from 'react-icons/md';
 import {MatchHeader} from './MatchHeader';
 import {adminPaths} from '../lib/adminPaths';
 import {useActiveProduction} from '../hooks/useProductions';
+import ActivateProductionButton from './ActivateProductionButton';
 
 const tabClass = ({isActive}: { isActive: boolean }) =>
   `px-4 py-2 text-sm font-medium whitespace-nowrap border-b-2 transition-colors ${isActive
@@ -53,12 +54,8 @@ export default function ProductionLayout() {
             </Link>
           ) : (
             <span className="inline-flex flex-col items-end gap-0.5">
-              <button type="button" disabled aria-describedby="open-in-live-hint"
-                      className="px-3 py-1 border rounded inline-flex items-center gap-2 bg-gray-200 text-gray-500 dark:bg-gray-800 dark:text-gray-400 cursor-not-allowed">
-                <MdLiveTv className="w-5 h-5"/>
-                <span>Open in LIVE</span>
-              </button>
-              <span id="open-in-live-hint" className="text-xs text-gray-500 dark:text-gray-400">Activeer deze productie om hem in LIVE te openen</span>
+              <ActivateProductionButton productionId={id} label="deze productie"/>
+              <span className="text-xs text-gray-500 dark:text-gray-400">Activeer deze productie om hem in LIVE te openen</span>
             </span>
           )}
         </div>
